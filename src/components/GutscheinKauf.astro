@@ -1,0 +1,439 @@
+---
+import { voucherTreatments, suggestedAmounts, occasions, deliveryOptions } from "@/data/vouchers";
+import { formatPrice } from "@/data/services";
+import { business } from "@/data/business";
+import Icon from "./Icon.astro";
+
+const daten = {
+  behandlungen: voucherTreatments.map((v) => ({ slug: v.slug, name: v.name, price: v.price })),
+  anlaesse: occasions.map((o) => ({ id: o.id, label: o.label, greeting: o.greeting })),
+  zustellung: deliveryOptions.map((d) => ({ id: d.id, label: d.label, price: d.price })),
+  telefon: business.phone.display,
+};
+---
+<div class="kauf" data-kauf>
+  <ol class="fortschritt" data-kauf-fortschritt aria-label="Fortschritt">
+    {["Gutschein", "Gestaltung", "Zahlung"].map((s, i) => (
+      <li data-kauf-punkt={i + 1} aria-current={i === 0 ? "step" : undefined}>
+        <span class="fortschritt__zahl">{i + 1}</span>
+        <span class="fortschritt__wort">{s}</span>
+      </li>
+    ))}
+  </ol>
+
+  <div class="kauf__gitter">
+    <form class="kauf__form" data-kauf-form novalidate>
+      <!-- ===== Schritt 1: Wert ===== -->
+      <fieldset class="kschritt" data-kauf-schritt="1">
+        <legend class="nur-lesen">Schritt 1: Gutschein wählen</legend>
+        <h3 class="schritt__titel">Was möchten Sie verschenken?</h3>
+
+        <h4 class="unterblock__titel">Eine Behandlung</h4>
+        <div class="karten" role="radiogroup" aria-label="Behandlung als Gutschein">
+          {voucherTreatments.map((v) => (
+            <label class="karte-wahl">
+              <input type="radio" name="gutscheinart" value={`behandlung:${v.slug}`} data-art />
+              <span class="karte-wahl__flaeche">
+                <span class="karte-wahl__zeichen"><Icon name={v.icon} size={26} /></span>
+                <strong>{v.name}</strong>
+                <span class="karte-wahl__preis zahl">{v.priceLabel}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+
+        <div class="unterblock">
+          <h4 class="unterblock__titel">Oder ein Wunschbetrag</h4>
+          <div class="chips">
+            {suggestedAmounts.map((b) => (
+              <label>
+                <input type="radio" name="gutscheinart" value={`betrag:${b}`} data-art />
+                <span class="zahl">{formatPrice(b)}</span>
+              </label>
+            ))}
+          </div>
+          <div class="feld feld--betrag">
+            <label for="g-frei">Eigener Betrag</label>
+            <div class="betragfeld">
+              <input type="number" id="g-frei" name="freierBetrag" min="20" max="500" step="5"
+                     inputmode="numeric" placeholder="z. B. 80" data-frei-betrag />
+              <span aria-hidden="true">€</span>
+            </div>
+            <p class="feld-hinweis">Von 20 € bis 500 €.</p>
+            <p class="feld-fehler" data-kfehler="betrag" hidden></p>
+          </div>
+        </div>
+        <p class="feld-fehler" data-kfehler="gutscheinart" hidden></p>
+      </fieldset>
+
+      <!-- ===== Schritt 2: Gestaltung ===== -->
+      <fieldset class="kschritt" data-kauf-schritt="2" hidden>
+        <legend class="nur-lesen">Schritt 2: Gestaltung und Zustellung</legend>
+        <h3 class="schritt__titel">Für wen ist der Gutschein?</h3>
+
+        <div class="paar">
+          <div class="feld">
+            <label for="g-an">Für <span class="pflicht" aria-hidden="true">*</span></label>
+            <input type="text" id="g-an" name="an" maxlength="40" autocomplete="off" data-klive placeholder="Name der beschenkten Person" />
+            <p class="feld-fehler" data-kfehler="an" hidden></p>
+          </div>
+          <div class="feld">
+            <label for="g-von">Von <span class="pflicht" aria-hidden="true">*</span></label>
+            <input type="text" id="g-von" name="von" maxlength="40" autocomplete="name" data-klive placeholder="Ihr Name" />
+            <p class="feld-fehler" data-kfehler="von" hidden></p>
+          </div>
+        </div>
+
+        <div class="unterblock">
+          <h4 class="unterblock__titel">Anlass</h4>
+          <div class="chips" role="radiogroup" aria-label="Anlass">
+            {occasions.map((o, i) => (
+              <label>
+                <input type="radio" name="anlass" value={o.id} checked={i === 0} data-klive />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="feld" style="margin-top:1.1rem">
+          <label for="g-text">Ihre persönlichen Zeilen <span class="feld-frei">optional</span></label>
+          <textarea id="g-text" name="widmung" rows="3" maxlength="180" data-klive
+                    placeholder="Ein paar Worte, die auf dem Gutschein stehen sollen."></textarea>
+          <p class="feld-hinweis"><span data-rest>180</span> Zeichen frei</p>
+        </div>
+
+        <div class="unterblock">
+          <h4 class="unterblock__titel">Zustellung</h4>
+          <div class="zustellung" role="radiogroup" aria-label="Zustellung">
+            {deliveryOptions.map((d, i) => (
+              <label class="zustell">
+                <input type="radio" name="zustellung" value={d.id} checked={i === 0} data-klive />
+                <span class="zustell__flaeche">
+                  <Icon name={d.icon === "pdf" ? "pdf" : "brief"} size={22} />
+                  <span>
+                    <strong>{d.label}</strong>
+                    <small>{d.description}</small>
+                  </span>
+                  <span class="zustell__preis zahl">{d.price === 0 ? "ohne Aufpreis" : formatPrice(d.price)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ===== Schritt 3: Zahlung ===== -->
+      <fieldset class="kschritt" data-kauf-schritt="3" hidden>
+        <legend class="nur-lesen">Schritt 3: Bezahlen</legend>
+        <h3 class="schritt__titel">Bezahlen</h3>
+
+        <div class="feld">
+          <label for="z-mail">E-Mail für Bestellbestätigung <span class="pflicht" aria-hidden="true">*</span></label>
+          <input type="email" id="z-mail" name="kaeuferMail" autocomplete="email" data-klive />
+          <p class="feld-fehler" data-kfehler="kaeuferMail" hidden></p>
+        </div>
+
+        <div class="unterblock">
+          <h4 class="unterblock__titel">Zahlungsart</h4>
+          <div class="zahlarten" role="radiogroup" aria-label="Zahlungsart">
+            {[
+              { id: "karte", label: "Kreditkarte", zusatz: "Visa, Mastercard, American Express", icon: "karte" },
+              { id: "paypal", label: "PayPal", zusatz: "Weiterleitung zu PayPal", icon: "gutschein" },
+              { id: "wallet", label: "Apple Pay / Google Pay", zusatz: "Mit einem Fingertipp", icon: "schloss" },
+            ].map((z, i) => (
+              <label class="zahlart">
+                <input type="radio" name="zahlart" value={z.id} checked={i === 0} data-zahlart />
+                <span class="zahlart__flaeche">
+                  <Icon name={z.icon as "karte"} size={20} />
+                  <span><strong>{z.label}</strong><small>{z.zusatz}</small></span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="kartenfelder" data-kartenfelder>
+          <div class="feld">
+            <label for="z-nr">Kartennummer <span class="pflicht" aria-hidden="true">*</span></label>
+            <input type="text" id="z-nr" name="kartennummer" inputmode="numeric" autocomplete="cc-number"
+                   maxlength="23" placeholder="1234 1234 1234 1234" data-kartennummer />
+            <p class="feld-fehler" data-kfehler="kartennummer" hidden></p>
+          </div>
+          <div class="paar">
+            <div class="feld">
+              <label for="z-gueltig">Gültig bis <span class="pflicht" aria-hidden="true">*</span></label>
+              <input type="text" id="z-gueltig" name="gueltig" inputmode="numeric" autocomplete="cc-exp"
+                     maxlength="5" placeholder="MM / JJ" data-gueltig />
+              <p class="feld-fehler" data-kfehler="gueltig" hidden></p>
+            </div>
+            <div class="feld">
+              <label for="z-cvc">Prüfnummer <span class="pflicht" aria-hidden="true">*</span></label>
+              <input type="text" id="z-cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc"
+                     maxlength="4" placeholder="CVC" data-cvc />
+              <p class="feld-fehler" data-kfehler="cvc" hidden></p>
+            </div>
+          </div>
+          <div class="feld">
+            <label for="z-inhaber">Name auf der Karte <span class="pflicht" aria-hidden="true">*</span></label>
+            <input type="text" id="z-inhaber" name="inhaber" autocomplete="cc-name" data-inhaber />
+            <p class="feld-fehler" data-kfehler="inhaber" hidden></p>
+          </div>
+        </div>
+
+        <p class="zahlhinweis" data-zahlhinweis hidden>
+          <Icon name="pfeil-rechts" size={15} />
+          <span data-zahlhinweis-text></span>
+        </p>
+
+        <label class="zustimmung">
+          <input type="checkbox" name="agb" data-agb />
+          <span>
+            Ich habe die <a href="/datenschutz" class="verweis">Datenschutzerklärung</a> gelesen
+            und stimme der Verarbeitung meiner Angaben zur Ausstellung des Gutscheins zu.
+            <span class="pflicht" aria-hidden="true">*</span>
+          </span>
+        </label>
+        <p class="feld-fehler" data-kfehler="agb" hidden></p>
+
+        <p class="sicherheit">
+          <Icon name="schloss" size={14} />
+          <span>Verschlüsselte Übertragung. Ihre Kartendaten werden nicht auf unseren Servern gespeichert.</span>
+        </p>
+      </fieldset>
+
+      <div class="steuer">
+        <button type="button" class="knopf knopf--linie" data-kauf-zurueck hidden>
+          <Icon name="pfeil-links" size={17} />Zurück
+        </button>
+        <button type="button" class="knopf knopf--haupt" data-kauf-weiter>
+          Weiter<Icon name="pfeil-rechts" size={17} />
+        </button>
+        <button type="submit" class="knopf knopf--akzent" data-kauf-zahlen hidden>
+          <Icon name="schloss" size={17} />Jetzt bezahlen · <span data-zahlbetrag>—</span>
+        </button>
+      </div>
+
+      <p class="feld-fehler steuer__fehler" data-kauf-schrittfehler hidden></p>
+    </form>
+
+    <!-- Vorschau des Gutscheins -->
+    <aside class="vorschau" aria-label="Vorschau Ihres Gutscheins">
+      <p class="vorschau__titel">So sieht Ihr Gutschein aus</p>
+
+      <div class="schein winkel">
+        <div class="schein__streifen strebe" aria-hidden="true"></div>
+        <div class="schein__inhalt">
+          <p class="schein__marke">
+            <span class="schein__haupt">Kosmetik</span>
+            <span class="schein__zusatz">am Marktplatz</span>
+          </p>
+          <p class="schein__gruss" data-schein-gruss>Zeit für dich</p>
+          <p class="schein__wert zahl" data-schein-wert>—</p>
+          <p class="schein__was" data-schein-was>Wählen Sie links eine Behandlung oder einen Betrag</p>
+          <p class="schein__widmung" data-schein-widmung hidden></p>
+          <div class="schein__fuss">
+            <p><span>Für</span><strong data-schein-an>—</strong></p>
+            <p><span>Von</span><strong data-schein-von>—</strong></p>
+          </div>
+          <p class="schein__nummer">Gutschein-Nr. wird nach dem Kauf vergeben</p>
+        </div>
+      </div>
+
+      <dl class="bestellung">
+        <div><dt>Gutscheinwert</dt><dd class="zahl" data-b-wert>—</dd></div>
+        <div><dt>Zustellung</dt><dd data-b-zustellung>—</dd></div>
+        <div class="bestellung__summe"><dt>Gesamt</dt><dd class="zahl" data-b-gesamt>—</dd></div>
+      </dl>
+      <p class="bestellung__gueltig">
+        Gutscheine sind ab Ausstellung drei Jahre gültig und im Studio einlösbar.
+      </p>
+    </aside>
+  </div>
+
+  <!-- Abschluss -->
+  <div class="ergebnis ergebnis--schlecht winkel" data-kauf-panne hidden role="alert">
+    <Icon name="telefon" size={26} />
+    <div>
+      <h3>Die Online-Zahlung ist auf dieser Seite noch nicht freigeschaltet</h3>
+      <p>
+        Ihren Gutschein bekommen Sie trotzdem sofort: Rufen Sie uns kurz an oder kommen
+        Sie im Studio vorbei. Wir stellen ihn genau so aus, wie Sie ihn hier
+        zusammengestellt haben.
+      </p>
+      <div class="ergebnis__tasten">
+        <a class="knopf knopf--haupt" href={business.phone.href}>
+          <Icon name="telefon" size={17} />{business.phone.display}
+        </a>
+        <button type="button" class="knopf knopf--linie" data-kauf-kopieren>Zusammenstellung kopieren</button>
+        <button type="button" class="knopf knopf--still" data-kauf-weiterbearbeiten>Weiter bearbeiten</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" data-kauf-daten set:html={JSON.stringify(daten)} is:inline />
+
+<style>
+  .kauf__gitter {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  .kauf__form {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--papier);
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante);
+  }
+  .kschritt { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+  .feld-hinweis { font-size: 0.8rem; color: var(--tinte-zart); }
+  .feld--betrag { margin-top: 1rem; max-width: 16rem; }
+  .betragfeld { position: relative; }
+  .betragfeld input { padding-right: 2.1rem; }
+  .betragfeld span {
+    position: absolute; right: 0.8rem; top: 50%;
+    transform: translateY(-50%);
+    color: var(--tinte-zart);
+  }
+
+  /* --- Zustellung --- */
+  .zustellung { display: grid; gap: 0.5rem; }
+  .zustell input { position: absolute; opacity: 0; pointer-events: none; }
+  .zustell__flaeche {
+    display: grid; grid-template-columns: auto 1fr auto;
+    align-items: center; gap: 0.75rem;
+    min-height: 58px; padding: 0.7rem 0.9rem;
+    background: var(--kalk-hell);
+    border: 1px solid var(--linie); border-radius: var(--kante);
+    cursor: pointer;
+    transition: all var(--dauer-schnell) var(--weich);
+  }
+  .zustell__flaeche:hover { border-color: var(--champagner); }
+  .zustell input:focus-visible + .zustell__flaeche { outline: 2px solid var(--tuerkis); outline-offset: 2px; }
+  .zustell input:checked + .zustell__flaeche { background: var(--tuerkis-hell); border-color: var(--tuerkis); }
+  .zustell__flaeche > :global(svg) { color: var(--champagner-tief); flex: none; }
+  .zustell input:checked + .zustell__flaeche > :global(svg) { color: var(--tuerkis-tief); }
+  .zustell__flaeche strong { display: block; font-weight: 500; font-size: 0.95rem; }
+  .zustell__flaeche small { font-size: 0.82rem; color: var(--tinte-zart); }
+  .zustell__preis { font-size: 0.84rem; color: var(--tinte-weich); white-space: nowrap; }
+
+  /* --- Zahlarten --- */
+  .zahlarten { display: grid; gap: 0.5rem; }
+  .zahlart input { position: absolute; opacity: 0; pointer-events: none; }
+  .zahlart__flaeche {
+    display: flex; align-items: center; gap: 0.75rem;
+    min-height: 54px; padding: 0.6rem 0.9rem;
+    background: var(--kalk-hell);
+    border: 1px solid var(--linie); border-radius: var(--kante);
+    cursor: pointer;
+    transition: all var(--dauer-schnell) var(--weich);
+  }
+  .zahlart__flaeche:hover { border-color: var(--champagner); }
+  .zahlart input:focus-visible + .zahlart__flaeche { outline: 2px solid var(--tuerkis); outline-offset: 2px; }
+  .zahlart input:checked + .zahlart__flaeche { background: var(--tuerkis-hell); border-color: var(--tuerkis); }
+  .zahlart__flaeche > :global(svg) { color: var(--champagner-tief); flex: none; }
+  .zahlart__flaeche strong { display: block; font-weight: 500; font-size: 0.94rem; }
+  .zahlart__flaeche small { font-size: 0.8rem; color: var(--tinte-zart); }
+
+  .kartenfelder { margin-top: 1.1rem; display: grid; gap: 0; }
+  .zahlhinweis {
+    display: flex; align-items: flex-start; gap: 0.5rem;
+    margin-top: 1.1rem; padding: 0.65rem 0.85rem;
+    background: var(--champagner-schleier);
+    border-left: 2px solid var(--champagner);
+    font-size: 0.87rem; color: var(--tinte-weich);
+  }
+  .zahlhinweis :global(svg) { color: var(--champagner-tief); flex: none; margin-top: 0.2rem; }
+
+  .sicherheit {
+    display: flex; align-items: center; gap: 0.4rem;
+    margin-top: 1rem;
+    font-size: 0.8rem; color: var(--tinte-zart);
+  }
+  .sicherheit :global(svg) { color: var(--tuerkis); flex: none; }
+
+  /* --- Vorschau --- */
+  .vorschau { position: sticky; top: calc(var(--kopf-hoehe) + 1.25rem); display: grid; gap: 1rem; }
+  .vorschau__titel {
+    font-size: 0.73rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--champagner-tief);
+  }
+
+  .schein {
+    position: relative;
+    background: linear-gradient(160deg, var(--kalk-hell) 0%, var(--aprikose) 130%);
+    border: 1px solid var(--champagner);
+    overflow: hidden;
+  }
+  .schein__streifen { position: absolute; inset: 0 auto 0 0; width: 7px; opacity: 0.5; }
+  .schein__inhalt { padding: 1.35rem 1.35rem 1.15rem 1.65rem; }
+
+  .schein__marke { display: grid; justify-items: start; line-height: 1; margin-bottom: 1.1rem; }
+  .schein__haupt {
+    font-family: "Marcellus", serif; font-size: 0.94rem;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--tinte);
+  }
+  .schein__zusatz {
+    font-family: "Marcellus", serif; font-style: italic; font-size: 0.72rem;
+    letter-spacing: 0.05em; color: var(--champagner-tief); margin-top: 0.2em; margin-left: 0.15em;
+  }
+
+  .schein__gruss {
+    font-family: "Marcellus", serif; font-style: italic;
+    font-size: 0.95rem; color: var(--champagner-tief);
+  }
+  .schein__wert {
+    font-size: clamp(1.9rem, 4vw, 2.35rem);
+    line-height: 1.1; margin-top: 0.1rem;
+  }
+  .schein__was { font-size: 0.85rem; color: var(--tinte-weich); margin-top: 0.15rem; }
+  .schein__widmung {
+    margin-top: 0.85rem; padding-top: 0.75rem;
+    border-top: 1px dashed var(--champagner);
+    font-size: 0.86rem; font-style: italic; color: var(--tinte-weich);
+    overflow-wrap: anywhere;
+  }
+  .schein__fuss {
+    display: flex; gap: 1.5rem; flex-wrap: wrap;
+    margin-top: 1rem; padding-top: 0.8rem;
+    border-top: 1px solid color-mix(in srgb, var(--champagner) 45%, transparent);
+  }
+  .schein__fuss p { display: grid; gap: 0.1rem; min-width: 0; }
+  .schein__fuss span { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinte-zart); }
+  .schein__fuss strong { font-weight: 500; font-size: 0.92rem; overflow-wrap: anywhere; }
+  .schein__nummer { margin-top: 0.85rem; font-size: 0.7rem; color: var(--tinte-zart); }
+
+  .bestellung {
+    display: grid; gap: 0.5rem; margin: 0;
+    padding: 1rem 1.15rem;
+    background: var(--papier); border: 1px solid var(--linie);
+  }
+  .bestellung > div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.89rem; }
+  .bestellung dt { color: var(--tinte-zart); }
+  .bestellung dd { margin: 0; text-align: right; }
+  .bestellung__summe {
+    padding-top: 0.5rem; border-top: 1px solid var(--linie);
+    font-size: 1rem !important;
+  }
+  .bestellung__summe dt { color: var(--tinte) !important; }
+  .bestellung__summe dd { font-size: 1.15rem; }
+  .bestellung__gueltig { font-size: 0.78rem; color: var(--tinte-zart); line-height: 1.5; }
+
+  @media (max-width: 960px) {
+    .kauf__gitter { grid-template-columns: 1fr; }
+    .vorschau { position: static; order: -1; }
+    .schein { max-width: 26rem; }
+  }
+  @media (max-width: 620px) {
+    .kauf__form { padding: 1.1rem; }
+  }
+</style>
+
+<script>
+  import { gutscheinKaufStarten } from "@/lib/gutschein";
+  document.querySelectorAll<HTMLElement>("[data-kauf]").forEach(gutscheinKaufStarten);
+</script>

@@ -1,0 +1,182 @@
+---
+import { categories, treatments, priceLabel, startingPrice, addOnRule } from "@/data/services";
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** Auf der Startseite kompakter, auf der Übersichtsseite vollständig. */
+  kompakt?: boolean;
+  ueberschrift?: string;
+}
+const { kompakt = false, ueberschrift = "Unsere Behandlungen" } = Astro.props;
+
+const gruppen = categories
+  .map((k) => ({ kategorie: k, eintraege: treatments.filter((t) => t.category === k.id) }))
+  .filter((g) => g.eintraege.length > 0);
+---
+<section class="liste abschnitt" id="behandlungen" aria-labelledby="liste-titel">
+  <div class="schale">
+    <div class="kopfzeile">
+      <span class="marke">Pflege nach Hautanalyse</span>
+      <h2 id="liste-titel">{ueberschrift}</h2>
+      <p class="blei">
+        Vor jeder Behandlung sehen wir uns Ihre Haut an. Erst danach entscheiden wir
+        gemeinsam, was heute sinnvoll ist — und was warten kann.
+      </p>
+    </div>
+
+    <div class="liste__inhalt">
+      {gruppen.map((g, i) => (
+        <section class="gruppe" aria-labelledby={`gruppe-${g.kategorie.id}`}>
+          <header class="gruppe__kopf">
+            <h3 id={`gruppe-${g.kategorie.id}`}>{g.kategorie.name}</h3>
+            <p>{g.kategorie.lead}</p>
+          </header>
+
+          <ul class="reihen">
+            {g.eintraege.map((t) => {
+              const ab = startingPrice(t);
+              return (
+                <li class="reihe">
+                  <a href={`/behandlungen/${t.slug}`} class="reihe__verweis">
+                    <span class="reihe__zeichen"><Icon name={t.icon} size={27} /></span>
+                    <span class="reihe__wort">
+                      <strong>{t.name}</strong>
+                      {t.seriesName && <em>{t.seriesName}</em>}
+                      <small>{t.short}</small>
+                    </span>
+                    <span class="reihe__preis">
+                      {ab === null
+                        ? <span class="reihe__anfrage">Preis auf Anfrage</span>
+                        : <span class="zahl">{priceLabel(t)}</span>}
+                    </span>
+                    <span class="reihe__pfeil" aria-hidden="true"><Icon name="pfeil-rechts" size={17} /></span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          {g.kategorie.id === "zusatz" && (
+            <p class="gruppe__regel">
+              <Icon name="hinweis" size={15} />
+              <span>{addOnRule}</span>
+            </p>
+          )}
+
+          {i === 0 && !kompakt && (
+            <figure class="gruppe__bild winkel">
+              <picture>
+                <source srcset="/fotos/kabine-behandlung.webp" type="image/webp" />
+                <img
+                  src="/fotos/kabine-behandlung.jpg"
+                  alt="Behandlungskabine mit rosafarbener Wand, antikem Spiegel und Behandlungsliege"
+                  width="800" height="533" loading="lazy" decoding="async"
+                />
+              </picture>
+              <figcaption>Unsere Kabine im ersten Stock — Ruhe ist Teil der Behandlung.</figcaption>
+            </figure>
+          )}
+        </section>
+      ))}
+    </div>
+
+    {kompakt && (
+      <p class="liste__mehr">
+        <a href="/behandlungen" class="knopf knopf--linie">
+          Alle Behandlungen im Detail
+          <Icon name="pfeil-rechts" size={17} />
+        </a>
+      </p>
+    )}
+  </div>
+</section>
+
+<style>
+  .liste__inhalt { display: grid; gap: clamp(2.25rem, 4.5vw, 3.5rem); }
+
+  .gruppe__kopf { max-width: 56ch; margin-bottom: 1.15rem; }
+  .gruppe__kopf h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); }
+  .gruppe__kopf p { margin-top: 0.4rem; font-size: 0.95rem; color: var(--tinte-weich); }
+
+  .reihen {
+    list-style: none;
+    margin: 0; padding: 0;
+    border-top: 1px solid var(--linie-stark);
+  }
+
+  .reihe { border-bottom: 1px solid var(--linie); }
+
+  .reihe__verweis {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 1.4rem);
+    padding: 1rem 0.65rem;
+    min-height: 62px;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color var(--dauer-schnell) var(--weich), padding-left var(--dauer) var(--aus);
+  }
+  .reihe__verweis:hover {
+    background: var(--papier);
+    padding-left: 1.15rem;
+  }
+  .reihe__verweis:focus-visible { outline-offset: -2px; }
+
+  .reihe__zeichen { color: var(--champagner-tief); display: grid; place-items: center; flex: none; }
+  .reihe__verweis:hover .reihe__zeichen { color: var(--tuerkis-tief); }
+
+  .reihe__wort { display: grid; gap: 0.1rem; min-width: 0; }
+  .reihe__wort strong { font-size: 1.04rem; font-weight: 500; }
+  .reihe__wort em {
+    font-family: "Marcellus", serif;
+    font-style: italic;
+    font-size: 0.86rem;
+    color: var(--champagner-tief);
+  }
+  .reihe__wort small { font-size: 0.87rem; color: var(--tinte-zart); }
+
+  .reihe__preis { text-align: right; white-space: nowrap; font-size: 0.98rem; }
+  .reihe__anfrage { font-size: 0.87rem; color: var(--tinte-zart); }
+
+  .reihe__pfeil {
+    color: var(--linie-stark);
+    display: grid; place-items: center;
+    transition: color var(--dauer-schnell) var(--weich), transform var(--dauer) var(--aus);
+  }
+  .reihe__verweis:hover .reihe__pfeil { color: var(--tuerkis); transform: translateX(3px); }
+
+  .gruppe__regel {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.62rem 0.8rem;
+    background: var(--champagner-schleier);
+    border-left: 2px solid var(--champagner);
+    font-size: 0.87rem;
+    color: var(--tinte-weich);
+  }
+  .gruppe__regel :global(svg) { color: var(--champagner-tief); flex: none; margin-top: 0.16rem; }
+
+  .gruppe__bild { margin: 1.75rem 0 0; background: var(--papier); padding: 9px; }
+  .gruppe__bild img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .gruppe__bild figcaption {
+    padding: 0.7rem 0.2rem 0.1rem;
+    font-size: 0.85rem;
+    color: var(--tinte-zart);
+  }
+
+  .liste__mehr { margin-top: 2rem; }
+
+  @media (max-width: 620px) {
+    .reihe__verweis {
+      grid-template-columns: auto 1fr auto;
+      gap: 0.7rem;
+      padding-block: 0.9rem;
+    }
+    .reihe__preis { grid-column: 2 / 4; text-align: left; margin-top: 0.15rem; }
+    .reihe__pfeil { grid-row: 1; grid-column: 3; }
+    .reihe__verweis:hover { padding-left: 0.65rem; }
+  }
+</style>

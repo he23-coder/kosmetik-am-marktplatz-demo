@@ -1,0 +1,55 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import Ort from "@/components/Ort.astro";
+import Icon from "@/components/Icon.astro";
+import { business } from "@/data/business";
+---
+<Basis
+  titel="Kontakt & Anfahrt"
+  beschreibung="Kosmetik am Marktplatz, Hauptstraße 122, 69469 Weinheim. Telefon +49 6201 878890. Termine nach Vereinbarung von Dienstag bis Samstag."
+>
+  <section class="kkopf">
+    <div class="schale kkopf__gitter">
+      <div>
+        <span class="marke">Kontakt</span>
+        <h1>So erreichen Sie uns</h1>
+        <p class="blei">
+          Für Fragen und Terminvereinbarungen sind wir telefonisch für Sie da. Wenn Sie
+          lieber schreiben, nutzen Sie die Terminanfrage — dort können Sie Ihren
+          Wunschtermin gleich mitschicken.
+        </p>
+        <p class="kkopf__tasten">
+          <a href={business.phone.href} class="knopf knopf--haupt">
+            <Icon name="telefon" size={17} />{business.phone.display}
+          </a>
+          <a href="/termin" class="knopf knopf--linie">
+            <Icon name="kalender" size={17} />Termin anfragen
+          </a>
+        </p>
+      </div>
+      <figure class="kkopf__bild winkel">
+        <picture>
+          <source srcset="/fotos/susanne-eckert-telefon.webp" type="image/webp" />
+          <img src="/fotos/susanne-eckert-telefon.jpg" alt="Kosmetikerin am Empfang des Studios beim Telefonieren" width="400" height="600" loading="eager" decoding="async" />
+        </picture>
+      </figure>
+    </div>
+  </section>
+  <Ort />
+</Basis>
+
+<style>
+  .kkopf { padding-block: clamp(2.25rem, 5vw, 3.5rem); background: var(--kalk-hell); border-bottom: 1px solid var(--linie); }
+  .kkopf__gitter { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  .kkopf .marke { display: block; margin-bottom: 0.9rem; }
+  .kkopf h1 { font-size: clamp(2rem, 5vw, 3.1rem); }
+  .kkopf .blei { margin-top: 1rem; max-width: 48ch; }
+  .kkopf__tasten { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.5rem; }
+  .kkopf__bild { margin: 0; padding: 9px; background: var(--papier); }
+  .kkopf__bild img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  @media (max-width: 860px) {
+    .kkopf__gitter { grid-template-columns: 1fr; }
+    .kkopf__bild { max-width: 22rem; }
+  }
+  @media (max-width: 560px) { .kkopf__tasten .knopf { flex: 1 1 100%; } }
+</style>

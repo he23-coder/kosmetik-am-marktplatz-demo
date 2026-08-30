@@ -1,0 +1,29 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import Hero from "@/components/Hero.astro";
+import Behandlungsrechner from "@/components/Behandlungsrechner.astro";
+import Behandlungsliste from "@/components/Behandlungsliste.astro";
+import Studio from "@/components/Studio.astro";
+import Bewertungen from "@/components/Bewertungen.astro";
+import TerminAssistent from "@/components/TerminAssistent.astro";
+import Ort from "@/components/Ort.astro";
+import Fragen from "@/components/Fragen.astro";
+import { generalFaqs } from "@/data/faqs";
+---
+<Basis
+  titel="Kosmetikstudio in Weinheim am Marktplatz"
+  beschreibung="Kosmetik am Marktplatz in Weinheim: Gesichtsbehandlungen, Tiefenreinigung, Microdermabrasion und Mesoporation mit Maria Galland. Hauptstraße 122, Termine nach Vereinbarung."
+>
+  <Hero />
+  <Behandlungsrechner />
+  <Behandlungsliste kompakt />
+  <Studio />
+  <Bewertungen />
+  <section class="abschnitt abschnitt--putz" aria-label="Terminanfrage">
+    <div class="schale">
+      <TerminAssistent eingebettet />
+    </div>
+  </section>
+  <Ort />
+  <Fragen fragen={generalFaqs} />
+</Basis>

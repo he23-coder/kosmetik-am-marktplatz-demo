@@ -1,0 +1,135 @@
+---
+import { business, googleProfile } from "@/data/business";
+import Icon from "./Icon.astro";
+---
+<div class="schnellhilfe" data-schnellhilfe>
+  <div class="schnellhilfe__liste" id="schnellhilfe-liste" hidden>
+    <a href={business.phone.href} class="schnellhilfe__eintrag">
+      <Icon name="telefon" size={18} />
+      <span><strong>Anrufen</strong><small>{business.phone.display}</small></span>
+    </a>
+    <a href="/termin" class="schnellhilfe__eintrag">
+      <Icon name="kalender" size={18} />
+      <span><strong>Termin anfragen</strong><small>In drei Schritten</small></span>
+    </a>
+    <a href="/gutschein" class="schnellhilfe__eintrag">
+      <Icon name="gutschein" size={18} />
+      <span><strong>Gutschein</strong><small>Behandlung verschenken</small></span>
+    </a>
+    <a href={googleProfile.directionsUrl} target="_blank" rel="noopener noreferrer" class="schnellhilfe__eintrag">
+      <Icon name="route" size={18} />
+      <span><strong>Route</strong><small>Hauptstraße 122, Weinheim</small></span>
+    </a>
+  </div>
+
+  <button
+    type="button"
+    class="schnellhilfe__knopf"
+    aria-expanded="false"
+    aria-controls="schnellhilfe-liste"
+    data-schnellhilfe-schalter
+  >
+    <span class="schnellhilfe__zeichen" aria-hidden="true">
+      <Icon name="plus" size={22} class="schnellhilfe__plus" />
+    </span>
+    <span class="nur-lesen" data-schnellhilfe-text>Kontaktmöglichkeiten öffnen</span>
+  </button>
+</div>
+
+<style>
+  .schnellhilfe {
+    position: fixed;
+    right: max(0.95rem, env(safe-area-inset-right));
+    bottom: max(0.95rem, env(safe-area-inset-bottom));
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+  }
+
+  .schnellhilfe__knopf {
+    display: grid;
+    place-items: center;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: var(--tinte);
+    color: var(--auf-dunkel);
+    cursor: pointer;
+    box-shadow: var(--schatten-m);
+    transition: background-color var(--dauer-schnell) var(--weich), transform var(--dauer) var(--aus);
+  }
+  .schnellhilfe__knopf:hover { background: var(--holz); }
+  .schnellhilfe__knopf:active { transform: scale(0.94); }
+
+  .schnellhilfe__zeichen { display: grid; place-items: center; }
+  .schnellhilfe__plus { transition: transform var(--dauer) var(--aus); }
+  .schnellhilfe__knopf[aria-expanded="true"] .schnellhilfe__plus { transform: rotate(45deg); }
+
+  .schnellhilfe__liste {
+    display: grid;
+    gap: 1px;
+    width: min(16.5rem, calc(100vw - 2rem));
+    background: var(--linie);
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante-gross);
+    overflow: hidden;
+    box-shadow: var(--schatten-l);
+    animation: hilfe-auf var(--dauer) var(--aus);
+    transform-origin: bottom right;
+  }
+
+  @keyframes hilfe-auf {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .schnellhilfe__eintrag {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 52px;
+    padding: 0.6rem 0.95rem;
+    background: var(--papier);
+    text-decoration: none;
+    color: var(--tinte);
+    transition: background-color var(--dauer-schnell) var(--weich);
+  }
+  .schnellhilfe__eintrag:hover { background: var(--champagner-schleier); }
+  .schnellhilfe__eintrag > :global(svg) { color: var(--champagner-tief); flex: none; }
+  .schnellhilfe__eintrag span { display: grid; }
+  .schnellhilfe__eintrag strong { font-size: 0.9rem; font-weight: 500; }
+  .schnellhilfe__eintrag small { font-size: 0.78rem; color: var(--tinte-zart); }
+
+  @media print { .schnellhilfe { display: none; } }
+</style>
+
+<script>
+  const wurzel = document.querySelector<HTMLElement>("[data-schnellhilfe]");
+  const schalter = wurzel?.querySelector<HTMLButtonElement>("[data-schnellhilfe-schalter]");
+  const liste = wurzel?.querySelector<HTMLElement>("#schnellhilfe-liste");
+  const text = wurzel?.querySelector<HTMLElement>("[data-schnellhilfe-text]");
+
+  if (wurzel && schalter && liste && text) {
+    const setzen = (offen: boolean) => {
+      schalter.setAttribute("aria-expanded", String(offen));
+      liste.hidden = !offen;
+      text.textContent = offen ? "Kontaktmöglichkeiten schließen" : "Kontaktmöglichkeiten öffnen";
+    };
+
+    schalter.addEventListener("click", () => {
+      setzen(schalter.getAttribute("aria-expanded") !== "true");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!wurzel.contains(e.target as Node)) setzen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && schalter.getAttribute("aria-expanded") === "true") {
+        setzen(false);
+        schalter.focus();
+      }
+    });
+  }
+</script>

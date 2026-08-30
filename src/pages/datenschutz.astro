@@ -1,0 +1,135 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import { business } from "@/data/business";
+---
+<Basis titel="Datenschutzerklärung" beschreibung="Datenschutzerklärung von Kosmetik am Marktplatz in Weinheim: welche Daten diese Website verarbeitet und welche Rechte Sie haben.">
+  <section class="abschnitt">
+    <div class="schale schale--schmal recht">
+      <h1>Datenschutzerklärung</h1>
+      <p>
+        Wir freuen uns über Ihren Besuch auf unserer Website. Der Schutz Ihrer
+        persönlichen Daten ist uns wichtig. Nachfolgend informieren wir Sie darüber,
+        welche Daten beim Besuch dieser Website verarbeitet werden.
+      </p>
+
+      <h2>Verantwortliche Stelle</h2>
+      <address>
+        {business.name}<br />
+        {business.owner}<br />
+        {business.address.street}<br />
+        {business.address.postalCode} {business.address.city}<br />
+        Telefon: <a href={business.phone.href} class="verweis">{business.phone.display}</a>
+      </address>
+
+      <h2>Hosting und Server-Logdateien</h2>
+      <p>
+        Diese Website wird bei Cloudflare, Inc. gehostet. Beim Aufruf der Seiten werden
+        durch den Hosting-Anbieter automatisch Informationen verarbeitet, die Ihr Browser
+        übermittelt: IP-Adresse, Datum und Uhrzeit der Anfrage, aufgerufene Seite,
+        übertragene Datenmenge, Referrer-URL sowie Browser- und Betriebssystemangaben.
+        Diese Verarbeitung ist technisch erforderlich, um die Website bereitzustellen und
+        ihre Stabilität und Sicherheit zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1
+        lit. f DSGVO. Eine Zusammenführung dieser Daten mit anderen Datenquellen findet
+        nicht statt.
+      </p>
+
+      <h2>Terminanfrage</h2>
+      <p>
+        Wenn Sie das Formular für eine Terminanfrage nutzen, verarbeiten wir die von
+        Ihnen angegebenen Daten: gewählte Behandlung, gewünschter Termin, Name,
+        E-Mail-Adresse, gegebenenfalls Telefonnummer, bevorzugter Antwortweg sowie Ihre
+        freiwilligen Anmerkungen. Wir verwenden diese Angaben ausschließlich, um Ihre
+        Anfrage zu bearbeiten und den Termin mit Ihnen abzustimmen. Rechtsgrundlage ist
+        Art. 6 Abs. 1 lit. b DSGVO sowie Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO,
+        die Sie jederzeit für die Zukunft widerrufen können. Wir speichern Ihre Angaben
+        nur so lange, wie es für die Bearbeitung Ihrer Anfrage und die Erfüllung
+        gesetzlicher Aufbewahrungspflichten erforderlich ist.
+      </p>
+
+      <h2>Karte von OpenStreetMap</h2>
+      <p>
+        Auf unserer Kontaktseite können Sie eine Karte von OpenStreetMap laden. Die Karte
+        wird <strong>nicht automatisch</strong> geladen. Erst wenn Sie ausdrücklich auf
+        „Karte laden“ klicken, wird eine Verbindung zu den Servern der OpenStreetMap
+        Foundation aufgebaut und Ihre IP-Adresse dorthin übertragen. Rechtsgrundlage ist
+        Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO, die Sie durch das Anklicken der
+        Schaltfläche erteilen.
+      </p>
+
+      <h2>Links zu Google</h2>
+      <p>
+        Wir verlinken auf unser Unternehmensprofil bei Google, damit Sie dort
+        Bewertungen lesen oder selbst eine Bewertung schreiben können. Diese Links werden
+        erst aktiv, wenn Sie sie anklicken. Es werden keine Inhalte von Google
+        automatisch in diese Website eingebunden und keine Daten an Google übertragen,
+        solange Sie die Links nicht nutzen.
+      </p>
+
+      <h2>Schriftarten</h2>
+      <p>
+        Die auf dieser Website verwendeten Schriftarten werden von unserem eigenen Server
+        ausgeliefert. Es besteht keine Verbindung zu Servern Dritter, und es werden keine
+        Daten an externe Schriftanbieter übertragen.
+      </p>
+
+      <h2>Cookies, Analyse und Werbung</h2>
+      <p>
+        Diese Website setzt <strong>keine Cookies</strong> zu Analyse- oder Werbezwecken.
+        Es findet keine Reichweitenmessung, kein Tracking und keine Profilbildung statt.
+        Es werden keine Werbenetzwerke eingebunden.
+      </p>
+
+      <h2>Ihre Rechte</h2>
+      <p>Sie haben jederzeit das Recht auf:</p>
+      <ul>
+        <li>Auskunft über die zu Ihrer Person gespeicherten Daten (Art. 15 DSGVO),</li>
+        <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO),</li>
+        <li>Löschung (Art. 17 DSGVO),</li>
+        <li>Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+        <li>Datenübertragbarkeit (Art. 20 DSGVO),</li>
+        <li>Widerspruch gegen die Verarbeitung (Art. 21 DSGVO),</li>
+        <li>Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).</li>
+      </ul>
+      <p>
+        Wenden Sie sich dafür bitte an die oben genannte verantwortliche Stelle. Zudem
+        steht Ihnen ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu. Für
+        {business.address.region} ist der Landesbeauftragte für den Datenschutz und die
+        Informationsfreiheit Baden-Württemberg zuständig.
+      </p>
+
+      <h2>Verschlüsselung</h2>
+      <p>
+        Diese Website nutzt aus Sicherheitsgründen eine SSL- beziehungsweise
+        TLS-Verschlüsselung. Sie erkennen eine verschlüsselte Verbindung daran, dass die
+        Adresszeile Ihres Browsers mit „https://“ beginnt.
+      </p>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .recht h1 { margin-bottom: 1.5rem; }
+  .recht > p:first-of-type { font-size: 1.05rem; color: var(--tinte-weich); max-width: 68ch; }
+  .recht h2 {
+    font-size: 1.12rem;
+    margin-top: 2rem;
+    margin-bottom: 0.6rem;
+    padding-left: 0.85rem;
+    position: relative;
+  }
+  .recht h2::before {
+    content: "";
+    position: absolute; left: 0; top: 0.3em;
+    width: 3px; height: 1em;
+    background: var(--champagner);
+  }
+  .recht p, .recht address {
+    font-style: normal;
+    color: var(--tinte-weich);
+    line-height: 1.72;
+    max-width: 68ch;
+  }
+  .recht p + p { margin-top: 0.9rem; }
+  .recht ul { max-width: 68ch; color: var(--tinte-weich); padding-left: 1.15rem; margin-top: 0.6rem; }
+  .recht li { margin-bottom: 0.4rem; }
+</style>

@@ -1,0 +1,44 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import Behandlungsliste from "@/components/Behandlungsliste.astro";
+import Fragen from "@/components/Fragen.astro";
+import Icon from "@/components/Icon.astro";
+import { generalFaqs } from "@/data/faqs";
+import { business } from "@/data/business";
+---
+<Basis
+  titel="Behandlungen"
+  beschreibung="Alle Behandlungen von Kosmetik am Marktplatz in Weinheim: klassische Gesichtsbehandlung, Luxusbehandlung, Tiefenreinigung, Thalasso, Modellage, Microdermabrasion, Mesoporation und Zusatzbehandlungen."
+  bild="/fotos/kabine-behandlung.jpg"
+>
+  <section class="seitenkopf">
+    <div class="schale schale--schmal">
+      <span class="marke">Behandlungen</span>
+      <h1>Was wir für Ihre Haut tun können</h1>
+      <p class="blei">
+        Unser Gesicht ist der Spiegel der Seele. Vor jeder Behandlung analysieren wir
+        Ihre Hautbeschaffenheit — erst danach entscheiden wir gemeinsam, welche Pflege
+        heute sinnvoll ist. Wir arbeiten mit {business.partnerBrand.name}.
+      </p>
+      <p class="seitenkopf__tasten">
+        <a href="/termin" class="knopf knopf--haupt"><Icon name="kalender" size={17} />Termin anfragen</a>
+        <a href="/preise" class="knopf knopf--linie">Zur Preisliste</a>
+      </p>
+    </div>
+  </section>
+
+  <Behandlungsliste ueberschrift="Alle Behandlungen im Überblick" />
+  <Fragen fragen={generalFaqs} />
+</Basis>
+
+<style>
+  .seitenkopf {
+    padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(1rem, 2vw, 1.5rem);
+    background: var(--kalk-hell);
+    border-bottom: 1px solid var(--linie);
+  }
+  .seitenkopf .marke { display: block; margin-bottom: 0.9rem; }
+  .seitenkopf h1 { font-size: clamp(2rem, 5vw, 3.1rem); }
+  .seitenkopf .blei { margin-top: 1rem; }
+  .seitenkopf__tasten { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.5rem; }
+</style>

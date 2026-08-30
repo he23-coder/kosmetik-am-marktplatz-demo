@@ -1,0 +1,170 @@
+---
+import { business } from "@/data/business";
+import { team, teamIntro } from "@/data/team";
+import Icon from "./Icon.astro";
+
+const galerie = [
+  { datei: "empfang-leuchter", alt: "Empfangstresen aus hellem Naturstein unter einem Kristallleuchter", gross: true },
+  { datei: "wartebereich", alt: "Warteecke mit Korbsesseln, Schaffellen und Terrakottaboden" },
+  { datei: "kabine-detail", alt: "Behandlungskabine mit Glasablagen, gestapelten Tüchern und Lupenleuchte" },
+  { datei: "team-empfang", alt: "Beide Kosmetikerinnen im Gespräch am Empfang", gross: true },
+  { datei: "studio-innen-2", alt: "Blick in einen Behandlungsraum des Studios" },
+  { datei: "studio-innen-3", alt: "Detail der Studioeinrichtung" },
+];
+---
+<section class="studio abschnitt" id="studio" aria-labelledby="studio-titel">
+  <div class="schale">
+    <div class="studio__oben">
+      <div class="kopfzeile">
+        <span class="marke">Das Studio</span>
+        <h2 id="studio-titel">Ein Altbau, zwei Kosmetikerinnen<br />und viel Ruhe</h2>
+        <p class="blei">
+          Kosmetik bedeutet für uns vor allem Entspannung und Genuss für Körper und Seele.
+          Deshalb behandeln wir mit Termin und nehmen uns Zeit — im Eckhaus am Marktplatz,
+          eine Treppe über der Innenstadt.
+        </p>
+      </div>
+
+      <ul class="studio__dazu">
+        {business.studioServices.map((s) => (
+          <li><Icon name="haken" size={15} /><span>{s}</span></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="galerie">
+      {galerie.map((g) => (
+        <figure class:list={["galerie__stueck", { "galerie__stueck--gross": g.gross }]}>
+          <picture>
+            <source srcset={`/fotos/${g.datei}.webp`} type="image/webp" />
+            <img src={`/fotos/${g.datei}.jpg`} alt={g.alt} loading="lazy" decoding="async" width="800" height="600" />
+          </picture>
+        </figure>
+      ))}
+    </div>
+
+    <div class="team">
+      <div class="team__wort">
+        <h3>Wer Sie behandelt</h3>
+        <p>{teamIntro}</p>
+      </div>
+      <ul class="team__liste">
+        {team.map((m) => (
+          <li class="mensch winkel">
+            <h4>{m.name}</h4>
+            <p class="mensch__rolle">{m.role}</p>
+            <dl>
+              <div><dt>Diplom</dt><dd>{m.since.replace("Diplom seit ", "seit ")}</dd></div>
+              <div><dt>Schwerpunkt</dt><dd>{m.focus}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <blockquote class="spruch">
+      <p>
+        Wir freuen uns, wenn Sie sich bei uns wohl fühlen, Ihre Seele baumeln lassen
+        und einen Moment die Hektik des Alltags vergessen.
+      </p>
+      <cite>{business.legalName}</cite>
+    </blockquote>
+  </div>
+</section>
+
+<style>
+  .studio__oben {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .studio__oben .kopfzeile { margin-bottom: 0; }
+
+  .studio__dazu {
+    list-style: none;
+    margin: 0; padding: clamp(1.1rem, 2.5vw, 1.5rem);
+    display: grid; gap: 0.7rem;
+    background: var(--papier);
+    border: 1px solid var(--linie);
+    border-top: 2px solid var(--champagner);
+  }
+  .studio__dazu li { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.93rem; }
+  .studio__dazu :global(svg) { color: var(--tuerkis); flex: none; margin-top: 0.22rem; }
+
+  /* --- Galerie: Mosaik statt gleichförmiger Kacheln --- */
+  .galerie {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .galerie__stueck { margin: 0; overflow: hidden; background: var(--kalk-tief); }
+  .galerie__stueck img {
+    width: 100%; height: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    transition: transform var(--dauer-lang) var(--aus), filter var(--dauer) var(--weich);
+  }
+  .galerie__stueck--gross { grid-column: span 2; }
+  .galerie__stueck--gross img { aspect-ratio: 3 / 2; }
+  .galerie__stueck:hover img { transform: scale(1.035); }
+
+  /* --- Team --- */
+  .team {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--linie-stark);
+  }
+  .team__wort h3 { margin-bottom: 0.6rem; }
+  .team__wort p { color: var(--tinte-weich); }
+
+  .team__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .mensch {
+    padding: clamp(1.1rem, 2.5vw, 1.5rem);
+    background: var(--papier);
+    border: 1px solid var(--linie);
+  }
+  .mensch h4 { font-family: "Marcellus", serif; font-size: 1.2rem; font-weight: 400; }
+  .mensch__rolle { margin-top: 0.15rem; font-size: 0.92rem; color: var(--champagner-tief); }
+  .mensch dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.1rem; margin-top: 0.9rem; }
+  .mensch dl > div { display: contents; }
+  .mensch dt { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tinte-zart); padding-top: 0.15rem; }
+  .mensch dd { margin: 0; font-size: 0.92rem; color: var(--tinte-weich); }
+
+  /* --- Zitat --- */
+  .spruch {
+    max-width: 40ch;
+    margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+    text-align: center;
+  }
+  .spruch p {
+    font-family: "Marcellus", serif;
+    font-size: clamp(1.28rem, 2.9vw, 1.85rem);
+    line-height: 1.45;
+  }
+  .spruch p::before { content: "„"; color: var(--champagner); }
+  .spruch p::after { content: "“"; color: var(--champagner); }
+  .spruch cite {
+    display: block;
+    margin-top: 1rem;
+    font-style: normal;
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--tinte-zart);
+  }
+
+  @media (max-width: 900px) {
+    .studio__oben, .team { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .galerie { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .galerie__stueck--gross { grid-column: span 2; }
+    .mensch dl { grid-template-columns: 1fr; gap: 0.15rem; }
+    .mensch dl > div { display: block; margin-bottom: 0.6rem; }
+  }
+</style>

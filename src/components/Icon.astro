@@ -1,0 +1,148 @@
+---
+/**
+ * Eigene Strichzeichen für dieses Studio.
+ * Alle Zeichen sind auf demselben 24er-Raster gebaut und arbeiten mit derselben
+ * feinen Strichstärke wie der gravierte Schriftzug an der Empfangswand.
+ */
+import type { IconKey } from "@/lib/icons";
+
+interface Props {
+  name: IconKey;
+  size?: number;
+  class?: string;
+  strich?: number;
+}
+const { name, size = 24, class: cls = "", strich = 1.25 } = Astro.props;
+---
+<svg
+  class={cls}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strich}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {/* Gesicht im Profil – die Grundbehandlung */}
+  {name === "gesicht" && (<>
+    <path d="M16.4 21v-2.6c2.4-1.1 4-3.6 4-6.5 0-4.4-3.4-7.7-7.7-7.7C8.6 4.2 5.4 7.2 5.4 11c0 1.6-.5 2.5-1.4 3.4-.5.5-.3 1.2.4 1.4l1.5.4v2.1c0 1 .8 1.8 1.8 1.8h1.5" />
+    <circle cx="14.6" cy="10.6" r=".8" fill="currentColor" stroke="none" />
+    <path d="M12.6 8.3c.9-.5 2-.5 2.9-.1" />
+  </>)}
+
+  {/* Kronleuchter – die Luxusbehandlung, nach dem Leuchter im Empfang */}
+  {name === "leuchter" && (<>
+    <path d="M12 2.5v3.2" /><path d="M5.6 8.2h12.8" />
+    <path d="M12 5.7c-2.1 0-3.6 1-4.6 2.5M12 5.7c2.1 0 3.6 1 4.6 2.5" />
+    <path d="M6.4 8.2 5 12.4c-.2.6.2 1.1.8 1.1h1.6c.6 0 1-.5.8-1.1L6.4 8.2Z" />
+    <path d="M12 8.2l-1.2 4.2c-.2.6.2 1.1.8 1.1h.8c.6 0 1-.5.8-1.1L12 8.2Z" />
+    <path d="M17.6 8.2l1.4 4.2c.2.6-.2 1.1-.8 1.1h-1.6c-.6 0-1-.5-.8-1.1l1.8-4.2Z" />
+    <path d="M6.8 16.4v1.2M12 16.4v3.1M17.2 16.4v1.2" />
+  </>)}
+
+  {/* Tropfen – Tiefenreinigung */}
+  {name === "tropfen" && (<>
+    <path d="M12 3.2c3 3.6 5.2 6.3 5.2 9.2A5.2 5.2 0 0 1 12 17.6a5.2 5.2 0 0 1-5.2-5.2c0-2.9 2.2-5.6 5.2-9.2Z" />
+    <path d="M9.6 12.6a2.4 2.4 0 0 0 2 2.3" />
+    <path d="M8.4 20.4h7.2" />
+  </>)}
+
+  {/* Welle – Thalasso, die Kur aus dem Meer */}
+  {name === "welle" && (<>
+    <path d="M2.6 8.4c1.6-1.5 3.2-1.5 4.7 0 1.6 1.5 3.2 1.5 4.7 0 1.6-1.5 3.2-1.5 4.7 0 1.2 1.1 2.3 1.4 3.5.8" />
+    <path d="M2.6 13.1c1.6-1.5 3.2-1.5 4.7 0 1.6 1.5 3.2 1.5 4.7 0 1.6-1.5 3.2-1.5 4.7 0 1.2 1.1 2.3 1.4 3.5.8" />
+    <path d="M5.4 17.8c1.3-1.2 2.6-1.2 3.9 0 1.3 1.2 2.6 1.2 3.9 0 1.1-1 2.1-1.2 3.1-.7" />
+  </>)}
+
+  {/* Maske mit Wärmestrahlen – Modellage */}
+  {name === "maske" && (<>
+    <path d="M12 4.2c3.4 0 5.8 2.2 5.8 5.6 0 4.1-2.6 8-5.8 8s-5.8-3.9-5.8-8c0-3.4 2.4-5.6 5.8-5.6Z" />
+    <path d="M9.6 10.4h1.2M13.2 10.4h1.2" />
+    <path d="M10.4 13.7c1 .7 2.2.7 3.2 0" />
+    <path d="M4.1 6.3 2.7 5M19.9 6.3 21.3 5M3.4 11.4H1.7M20.6 11.4h1.7" />
+  </>)}
+
+  {/* Kristall – Microdermabrasion */}
+  {name === "kristall" && (<>
+    <path d="M7.4 3.4h9.2l3.4 5.2L12 20.6 4 8.6l3.4-5.2Z" />
+    <path d="M4 8.6h16" /><path d="M7.4 3.4 12 8.6l4.6-5.2" /><path d="M12 8.6v12" />
+  </>)}
+
+  {/* Einschleusen – Mesoporation */}
+  {name === "puls" && (<>
+    <path d="M2.5 9.4h4l1.7-3.9 2.6 8 2.2-5.4 1.4 3.3h3.4" />
+    <path d="M20 9.4h1.5" />
+    <path d="M6.4 14.6v3.1M12 14.6v4.4M17.6 14.6v3.1" />
+    <path d="m4.9 16.2 1.5 1.5 1.5-1.5M10.5 17.5l1.5 1.5 1.5-1.5M16.1 16.2l1.5 1.5 1.5-1.5" />
+  </>)}
+
+  {/* Sanduhr – Anti-Age */}
+  {name === "sanduhr" && (<>
+    <path d="M6.6 2.8h10.8M6.6 21.2h10.8" />
+    <path d="M8 2.8v3.4c0 2.1 4 3.7 4 5.8 0-2.1 4-3.7 4-5.8V2.8" />
+    <path d="M8 21.2v-3.4c0-2.1 4-3.7 4-5.8 0 2.1 4 3.7 4 5.8v3.4" />
+    <path d="M10.2 18.6h3.6" />
+  </>)}
+
+  {/* Klärung – Aknebehandlung */}
+  {name === "klar" && (<>
+    <circle cx="12" cy="12" r="6.2" />
+    <path d="M9.6 12.4c.9 1.2 2.4 1.6 3.8.9" />
+    <circle cx="18.9" cy="6.2" r="1.1" /><circle cx="5.2" cy="17.6" r="1.1" />
+    <circle cx="19.4" cy="16.9" r=".8" /><circle cx="5.4" cy="6.6" r=".8" />
+  </>)}
+
+  {/* Auge */}
+  {name === "auge" && (<>
+    <path d="M2.6 12c2.3-3.9 5.6-5.8 9.4-5.8s7.1 1.9 9.4 5.8c-2.3 3.9-5.6 5.8-9.4 5.8S4.9 15.9 2.6 12Z" />
+    <circle cx="12" cy="12" r="2.6" />
+  </>)}
+
+  {/* Wimpern färben */}
+  {name === "wimper" && (<>
+    <path d="M2.8 13.4c2.4-3.6 5.5-5.4 9.2-5.4s6.8 1.8 9.2 5.4" />
+    <circle cx="12" cy="12.6" r="2.2" />
+    <path d="M3.6 16.6 2.2 18.4M7.6 18.1l-.8 2.1M12 18.8v2.3M16.4 18.1l.8 2.1M20.4 16.6l1.4 1.8" />
+  </>)}
+
+  {/* Augenbrauen färben */}
+  {name === "braue" && (<>
+    <path d="M3.4 12.6c2-3.6 5-5.4 9-5.4 3.4 0 6.1 1.3 8.2 3.8" />
+    <path d="M5.9 11.2 4.6 8.4M9.1 9.6 8.4 6.6M12.4 9.2l.2-3M15.7 9.7l1.1-2.8M18.7 11.2l1.7-2.4" />
+    <path d="M4.6 16.6c2.2 1.6 4.7 2.4 7.4 2.4s5.2-.8 7.4-2.4" />
+  </>)}
+
+  {/* Ampulle – Essenz */}
+  {name === "ampulle" && (<>
+    <path d="M9.6 2.6h4.8" />
+    <path d="M10.4 2.6v3.2L9 7.8c-.4.5-.6 1.2-.6 1.9v9.4c0 1.3 1 2.3 2.3 2.3h2.6c1.3 0 2.3-1 2.3-2.3V9.7c0-.7-.2-1.4-.6-1.9l-1.4-2V2.6" />
+    <path d="M8.4 13.8h7.2" />
+    <path d="M10.6 17h2.8" />
+  </>)}
+
+  {/* --- Oberflächenzeichen --- */}
+  {name === "telefon" && (<path d="M15.6 21c-6.1 0-12.6-6.5-12.6-12.6 0-1.1.4-2.1 1.2-2.9l1-1c.6-.6 1.5-.6 2.1 0l2.3 2.3c.6.6.6 1.5 0 2.1l-1 1c.9 1.9 2.5 3.5 4.4 4.4l1-1c.6-.6 1.5-.6 2.1 0l2.3 2.3c.6.6.6 1.5 0 2.1l-1 1c-.8.8-1.8 1.2-2.9 1.2Z" />)}
+  {name === "ort" && (<><path d="M19 10.4c0 5.1-5.5 10-7 10s-7-4.9-7-10a7 7 0 0 1 14 0Z" /><circle cx="12" cy="10.2" r="2.6" /></>)}
+  {name === "uhr" && (<><circle cx="12" cy="12" r="8.8" /><path d="M12 6.9V12l3.4 2.1" /></>)}
+  {name === "kalender" && (<><rect x="3.4" y="5.2" width="17.2" height="15.4" rx="1.4" /><path d="M3.4 9.8h17.2M8 3v4.2M16 3v4.2" /></>)}
+  {name === "stern" && (<path d="m12 3.1 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.6l6.1-.9L12 3.1Z" />)}
+  {name === "haken" && (<path d="m4.4 12.6 5 5 10.2-11" />)}
+  {name === "plus" && (<path d="M12 4.8v14.4M4.8 12h14.4" />)}
+  {name === "pfeil-rechts" && (<path d="M4.4 12h15.2M13.4 5.8l6.2 6.2-6.2 6.2" />)}
+  {name === "pfeil-links" && (<path d="M19.6 12H4.4M10.6 5.8 4.4 12l6.2 6.2" />)}
+  {name === "pause" && (<><path d="M9 4.6v14.8M15 4.6v14.8" /></>)}
+  {name === "play" && (<path d="M7.6 4.4 19.4 12 7.6 19.6V4.4Z" />)}
+  {name === "schliessen" && (<path d="M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />)}
+  {name === "gutschein" && (<><path d="M2.8 7.4h18.4v3.2a1.4 1.4 0 0 0 0 2.8v3.2H2.8v-3.2a1.4 1.4 0 0 0 0-2.8V7.4Z" /><path d="M7.4 11.4h6M7.4 14.2h3.8" /></>)}
+  {name === "pdf" && (<><path d="M6 2.8h8l4.6 4.6v13.8c0 .5-.4.9-.9.9H6c-.5 0-.9-.4-.9-.9V3.7c0-.5.4-.9.9-.9Z" /><path d="M13.8 2.8v4.8h4.8" /><path d="M8.4 15.4h6" /></>)}
+  {name === "brief" && (<><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="1.2" /><path d="m2.8 6.6 9.2 6.4 9.2-6.4" /></>)}
+  {name === "route" && (<><path d="M6.2 3.4v10.4a3.4 3.4 0 0 0 3.4 3.4h5.6" /><path d="m12.4 13.6 3.4 3.6-3.4 3.6" /><circle cx="6.2" cy="3.4" r="1.6" /></>)}
+  {name === "extern" && (<><path d="M13.6 4.4h6v6" /><path d="m19.6 4.4-8.4 8.4" /><path d="M18.2 13.8v5a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8V7.6a1.8 1.8 0 0 1 1.8-1.8h5" /></>)}
+  {name === "karte" && (<><rect x="2.6" y="5" width="18.8" height="14" rx="1.6" /><path d="M2.6 9.4h18.8" /><path d="M6 14.2h4" /></>)}
+  {name === "schloss" && (<><rect x="4.8" y="10.2" width="14.4" height="10.4" rx="1.4" /><path d="M8.2 10.2V7.4a3.8 3.8 0 0 1 7.6 0v2.8" /></>)}
+  {name === "hinweis" && (<><circle cx="12" cy="12" r="8.8" /><path d="M12 11.2v5.2" /><circle cx="12" cy="7.9" r=".95" fill="currentColor" stroke="none" /></>)}
+</svg>

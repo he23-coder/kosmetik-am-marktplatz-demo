@@ -1,0 +1,102 @@
+---
+import "@fontsource/marcellus/400.css";
+import "@fontsource-variable/jost";
+import "@/styles/global.css";
+import Kopf from "@/components/Kopf.astro";
+import Fuss from "@/components/Fuss.astro";
+import Schnellhilfe from "@/components/Schnellhilfe.astro";
+import { business, addressLine, googleProfile } from "@/data/business";
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  /** Eigenes Vorschaubild, sonst der Empfang des Studios. */
+  bild?: string;
+  /** Zusätzliche strukturierte Daten der jeweiligen Seite. */
+  strukturdaten?: unknown;
+}
+
+const { titel, beschreibung, bild = "/fotos/empfang-schriftzug.jpg", strukturdaten } = Astro.props;
+
+const kanonisch = new URL(Astro.url.pathname, Astro.site ?? "https://example.invalid").href;
+const vollerTitel = titel.includes(business.name) ? titel : `${titel} | ${business.name}`;
+
+/**
+ * Strukturierte Daten des Studios.
+ * Bewusst ohne aggregateRating: Die Anzahl der Google-Rezensionen ist nicht
+ * belegt, und ein Rating ohne Anzahl wäre eine unvollständige Angabe.
+ */
+const studioDaten = {
+  "@context": "https://schema.org",
+  "@type": "BeautySalon",
+  name: business.name,
+  legalName: business.legalName,
+  founder: { "@type": "Person", name: business.owner },
+  image: new URL(bild, Astro.site ?? "https://example.invalid").href,
+  url: Astro.site?.href,
+  telephone: business.phone.display,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: business.address.street,
+    postalCode: business.address.postalCode,
+    addressLocality: business.address.city,
+    addressRegion: business.address.region,
+    addressCountry: business.address.countryCode,
+  },
+  geo: { "@type": "GeoCoordinates", latitude: business.geo.lat, longitude: business.geo.lng },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      description: "Termine nach Vereinbarung",
+    },
+  ],
+  sameAs: [googleProfile.profileUrl],
+  currenciesAccepted: "EUR",
+  areaServed: business.address.city,
+};
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{vollerTitel}</title>
+    <meta name="description" content={beschreibung} />
+    <link rel="canonical" href={kanonisch} />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#f7f2ea" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={vollerTitel} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:url" content={kanonisch} />
+    <meta property="og:image" content={new URL(bild, Astro.site ?? "https://example.invalid").href} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="geo.region" content="DE-BW" />
+    <meta name="geo.placename" content={business.address.city} />
+    <meta name="geo.position" content={`${business.geo.lat};${business.geo.lng}`} />
+
+    <link rel="icon" href="/marke.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/marke-192.png" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(studioDaten)} is:inline />
+    {strukturdaten && (
+      <script type="application/ld+json" set:html={JSON.stringify(strukturdaten)} is:inline />
+    )}
+  </head>
+
+  <body>
+    <a href="#inhalt" class="sprung">Zum Inhalt springen</a>
+    <Kopf />
+    <main id="inhalt">
+      <slot />
+    </main>
+    <Fuss />
+    <Schnellhilfe />
+    <span class="nur-lesen" data-adresse>{addressLine}</span>
+  </body>
+</html>

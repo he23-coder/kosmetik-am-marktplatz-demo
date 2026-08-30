@@ -1,0 +1,255 @@
+---
+import { business } from "@/data/business";
+import { tagesstatus } from "@/lib/oeffnung";
+import Icon from "./Icon.astro";
+
+/** Serverseitiger Ausgangswert; das Skript aktualisiert ihn beim Laden. */
+const status = tagesstatus();
+---
+<section class="hero">
+  <!-- Draußen: der Marktplatz, an dem das Studio liegt -->
+  <div class="hero__platz">
+    <picture>
+      <source srcset="/fotos/marktplatz-weinheim.webp" type="image/webp" />
+      <img
+        src="/fotos/marktplatz-weinheim.jpg"
+        alt="Der Marktplatz in Weinheim mit Fachwerkhäusern, Kopfsteinpflaster und Straßencafés"
+        width="800" height="533"
+        fetchpriority="high" decoding="async"
+        data-platz-bild
+      />
+    </picture>
+    <span class="hero__ortsschild">
+      <Icon name="ort" size={14} />
+      Weinheimer Marktplatz
+    </span>
+  </div>
+
+  <!-- Die Schwelle: die Überschrift liegt auf der Kante zwischen draußen und drinnen -->
+  <div class="schale hero__schwelle">
+    <p class="marke hero__auge">Kosmetikstudio in Weinheim</p>
+    <h1>
+      Einen Schritt vom<br />
+      <em>Marktplatz</em> entfernt<br />
+      wird es still.
+    </h1>
+  </div>
+
+  <div class="schale hero__unten">
+    <div class="hero__text">
+      <p class="blei">
+        Mitten in der Weinheimer Altstadt, im Eckhaus am Marktplatz, behandeln wir seit
+        Jahren Gesicht, Hals und Dekolleté — in Ruhe, nach einer Analyse Ihrer Haut und
+        mit den Pflegelinien von {business.partnerBrand.name}.
+      </p>
+
+      <p class="hero__status" data-status data-termintag={String(status.terminTag)}>
+        <span class="hero__punkt" aria-hidden="true"></span>
+        <span data-status-text>{status.text}</span>
+      </p>
+
+      <div class="hero__tasten">
+        <a href="/termin" class="knopf knopf--haupt">
+          <Icon name="kalender" size={18} />
+          Termin anfragen
+        </a>
+        <a href={business.phone.href} class="knopf knopf--linie">
+          <Icon name="telefon" size={17} />
+          {business.phone.display}
+        </a>
+      </div>
+
+      <dl class="hero__fakten">
+        <div><dt>Adresse</dt><dd>{business.address.street}<br />{business.address.postalCode} {business.address.city}</dd></div>
+        <div><dt>Termine</dt><dd>Dienstag bis Samstag<br />nach Vereinbarung</dd></div>
+        <div><dt>Pflegelinie</dt><dd>{business.partnerBrand.name}</dd></div>
+      </dl>
+    </div>
+
+    <!-- Drinnen: der Empfang mit dem Schriftzug an der Wand -->
+    <figure class="hero__innen winkel">
+      <picture>
+        <source srcset="/fotos/empfang-schriftzug.webp" type="image/webp" />
+        <img
+          src="/fotos/empfang-schriftzug.jpg"
+          alt="Empfang des Studios: Schriftzug „Kosmetik am Marktplatz“ an der Wand, Kristallleuchter und Tresen aus hellem Naturstein"
+          width="450" height="600" loading="eager" decoding="async"
+        />
+      </picture>
+      <figcaption>Unser Empfang in der Hauptstraße 122</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+
+  /* --- Draußen --- */
+  .hero__platz {
+    position: relative;
+    height: clamp(200px, 27vw, 300px);
+    overflow: hidden;
+    background: var(--kalk-tief);
+  }
+  .hero__platz img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 76%;
+    /* Draußen wirkt kühler und ruhiger – drinnen wird es warm. */
+    filter: saturate(0.72) contrast(0.96) brightness(1.04);
+    will-change: transform;
+  }
+  .hero__platz::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(43 36 30 / 0.16) 0%, transparent 34%, var(--kalk) 99%);
+  }
+
+  .hero__ortsschild {
+    position: absolute;
+    top: 0.85rem; left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.7rem;
+    background: color-mix(in srgb, var(--kalk) 90%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinte-weich);
+    max-width: calc(100% - 2rem);
+  }
+  .hero__ortsschild :global(svg) { color: var(--champagner-tief); flex: none; }
+
+  /* --- Die Schwelle --- */
+  .hero__schwelle {
+    position: relative;
+    z-index: 2;
+    margin-top: clamp(-3.6rem, -6vw, -2.4rem);
+    text-align: center;
+  }
+  .hero__auge { margin-bottom: 0.9rem; }
+  .hero__schwelle h1 { letter-spacing: -0.012em; }
+  .hero__schwelle h1 em {
+    font-style: italic;
+    color: var(--champagner-tief);
+  }
+
+  /* --- Drinnen --- */
+  .hero__unten {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    margin-top: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .hero__text .blei { max-width: 46ch; }
+
+  .hero__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.35rem;
+    padding: 0.42rem 0.85rem;
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante);
+    background: var(--papier);
+    font-size: 0.88rem;
+    color: var(--tinte-weich);
+  }
+  .hero__punkt {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--tinte-zart);
+    flex: none;
+  }
+  .hero__status[data-termintag="true"] .hero__punkt { background: var(--tuerkis); }
+  .hero__status[data-termintag="true"] { color: var(--tinte); }
+
+  .hero__tasten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.5rem;
+  }
+
+  .hero__fakten {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--linie);
+  }
+  .hero__fakten dt {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--champagner-tief);
+    margin-bottom: 0.4rem;
+  }
+  .hero__fakten dd { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--tinte-weich); }
+
+  .hero__innen { margin: 0; background: var(--papier); padding: 9px; }
+  .hero__innen img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .hero__innen figcaption {
+    padding: 0.7rem 0.2rem 0.15rem;
+    font-size: 0.8rem;
+    color: var(--tinte-zart);
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .hero__unten { grid-template-columns: 1fr; }
+    .hero__innen { max-width: 26rem; margin-inline: auto; width: 100%; }
+    .hero__innen img { aspect-ratio: 4 / 3; }
+  }
+
+  @media (max-width: 560px) {
+    .hero__schwelle h1 { font-size: clamp(2.05rem, 9.4vw, 2.9rem); }
+    .hero__fakten { grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+    .hero__fakten > div:last-child { grid-column: 1 / -1; }
+    .hero__tasten .knopf { flex: 1 1 100%; }
+  }
+
+  /* Querformat auf dem Telefon: der Bildstreifen darf nicht die halbe Höhe fressen. */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .hero__platz { height: 130px; }
+    .hero__schwelle h1 { font-size: 1.95rem; }
+  }
+</style>
+
+<script>
+  import { tagesstatus } from "@/lib/oeffnung";
+
+  const feld = document.querySelector<HTMLElement>("[data-status]");
+  const text = feld?.querySelector<HTMLElement>("[data-status-text]");
+  if (feld && text) {
+    const s = tagesstatus();
+    text.textContent = s.text;
+    feld.dataset.termintag = String(s.terminTag);
+  }
+
+  /* Sanfte Tiefenwirkung: der Platz bleibt beim Scrollen leicht zurück.
+     Kein Layout-Shift, kein Effekt bei reduzierter Bewegung. */
+  const bild = document.querySelector<HTMLImageElement>("[data-platz-bild]");
+  const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (bild && !ruhig.matches) {
+    let laeuft = false;
+    const zeichnen = () => {
+      const y = window.scrollY;
+      if (y < 620) bild.style.transform = `translate3d(0, ${y * 0.14}px, 0) scale(1.06)`;
+      laeuft = false;
+    };
+    bild.style.transform = "scale(1.06)";
+    window.addEventListener("scroll", () => {
+      if (!laeuft) { laeuft = true; requestAnimationFrame(zeichnen); }
+    }, { passive: true });
+  }
+</script>

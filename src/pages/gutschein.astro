@@ -1,0 +1,70 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import GutscheinKauf from "@/components/GutscheinKauf.astro";
+import Fragen from "@/components/Fragen.astro";
+import Icon from "@/components/Icon.astro";
+import { business } from "@/data/business";
+
+const gutscheinFragen = [
+  { q: "Wie lange ist ein Gutschein gültig?", a: "Gutscheine sind ab Ausstellung drei Jahre gültig. Einlösen können Sie ihn bei jedem Termin in unserem Studio." },
+  { q: "Kann ich einen Betrag statt einer Behandlung verschenken?", a: "Ja. Sie können einen Wunschbetrag wählen — die beschenkte Person entscheidet dann selbst, welche Behandlung sie dafür möchte." },
+  { q: "Was ist, wenn die Behandlung teurer ist als der Gutschein?", a: "Dann wird nur die Differenz vor Ort bezahlt. Ist die Behandlung günstiger, bleibt der Restbetrag auf dem Gutschein bestehen." },
+  { q: "Kann ich den Gutschein auch bei Ihnen im Studio kaufen?", a: `Selbstverständlich. Kommen Sie einfach vorbei oder rufen Sie uns an unter ${business.phone.display} — wir stellen ihn direkt für Sie aus.` },
+  { q: "Kann ich eine Zusatzbehandlung verschenken?", a: "Zusatzbehandlungen wie das Färben von Wimpern buchen wir nur gemeinsam mit einer Gesichtsbehandlung. Verschenken Sie in dem Fall am besten eine Gesichtsbehandlung oder einen Betrag." },
+];
+---
+<Basis
+  titel="Gutschein verschenken"
+  beschreibung="Gutschein für Kosmetik am Marktplatz in Weinheim: Behandlung oder Wunschbetrag verschenken, persönlich gestalten und als PDF erhalten oder im Studio abholen."
+  bild="/fotos/wartebereich.jpg"
+>
+  <section class="gkopf">
+    <div class="schale gkopf__gitter">
+      <div>
+        <span class="marke">Gutschein</span>
+        <h1>Verschenken Sie<br />Entspannung</h1>
+        <p class="blei">
+          Alle unsere Behandlungen gibt es auch als Gutschein. Stellen Sie ihn hier
+          zusammen — mit Anlass, persönlichen Zeilen und dem Namen der beschenkten
+          Person. Sie sehen sofort, wie er aussehen wird.
+        </p>
+        <ul class="gkopf__punkte">
+          <li><Icon name="haken" size={16} /><span>Behandlung oder frei wählbarer Betrag</span></li>
+          <li><Icon name="haken" size={16} /><span>Persönliche Widmung auf dem Gutschein</span></li>
+          <li><Icon name="haken" size={16} /><span>Drei Jahre gültig, im Studio einlösbar</span></li>
+        </ul>
+      </div>
+      <figure class="gkopf__bild winkel">
+        <picture>
+          <source srcset="/fotos/wartebereich.webp" type="image/webp" />
+          <img src="/fotos/wartebereich.jpg" alt="Warteecke des Studios mit Korbsesseln und Schaffellen" width="450" height="600" loading="eager" decoding="async" />
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <section class="abschnitt">
+    <div class="schale">
+      <GutscheinKauf />
+    </div>
+  </section>
+
+  <Fragen fragen={gutscheinFragen} titel="Fragen zum Gutschein" auge="Gut zu wissen" id="fragen-gutschein" />
+</Basis>
+
+<style>
+  .gkopf { padding-block: clamp(2.25rem, 5vw, 3.5rem); background: var(--kalk-hell); border-bottom: 1px solid var(--linie); }
+  .gkopf__gitter { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  .gkopf .marke { display: block; margin-bottom: 0.9rem; }
+  .gkopf h1 { font-size: clamp(2rem, 5vw, 3.1rem); }
+  .gkopf .blei { margin-top: 1rem; max-width: 50ch; }
+  .gkopf__punkte { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+  .gkopf__punkte li { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.94rem; color: var(--tinte-weich); }
+  .gkopf__punkte :global(svg) { color: var(--tuerkis); flex: none; margin-top: 0.2rem; }
+  .gkopf__bild { margin: 0; padding: 9px; background: var(--papier); }
+  .gkopf__bild img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  @media (max-width: 900px) {
+    .gkopf__gitter { grid-template-columns: 1fr; }
+    .gkopf__bild { max-width: 20rem; }
+  }
+</style>

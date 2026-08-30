@@ -1,0 +1,100 @@
+---
+import type { FaqItem } from "@/data/services";
+import Icon from "./Icon.astro";
+
+interface Props {
+  fragen: readonly FaqItem[];
+  titel?: string;
+  auge?: string;
+  einleitung?: string;
+  id?: string;
+}
+const {
+  fragen,
+  titel = "Häufige Fragen",
+  auge = "Gut zu wissen",
+  einleitung,
+  id = "fragen",
+} = Astro.props;
+
+const strukturdaten = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: fragen.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+<section class="fragen abschnitt" id={id} aria-labelledby={`${id}-titel`}>
+  <div class="schale schale--schmal">
+    <div class="kopfzeile fragen__kopf">
+      <span class="marke">{auge}</span>
+      <h2 id={`${id}-titel`}>{titel}</h2>
+      {einleitung && <p class="blei">{einleitung}</p>}
+    </div>
+
+    <div class="fragen__liste">
+      {fragen.map((f) => (
+        <details class="frage">
+          <summary>
+            <span>{f.q}</span>
+            <span class="frage__zeichen" aria-hidden="true"><Icon name="plus" size={17} /></span>
+          </summary>
+          <div class="frage__antwort"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(strukturdaten)} is:inline />
+
+<style>
+  .fragen__kopf { text-align: center; margin-inline: auto; }
+
+  .fragen__liste { border-top: 1px solid var(--linie-stark); }
+
+  .frage { border-bottom: 1px solid var(--linie); }
+
+  .frage summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 60px;
+    padding: 1rem 0.5rem 1rem 0.15rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.02rem;
+    transition: color var(--dauer-schnell) var(--weich);
+  }
+  .frage summary::-webkit-details-marker { display: none; }
+  .frage summary:hover { color: var(--tuerkis-tief); }
+  .frage summary:focus-visible { outline: 2px solid var(--tuerkis); outline-offset: -2px; }
+
+  .frage__zeichen {
+    display: grid; place-items: center;
+    width: 30px; height: 30px; flex: none;
+    border: 1px solid var(--linie-stark);
+    border-radius: 50%;
+    color: var(--champagner-tief);
+    transition: transform var(--dauer) var(--aus), border-color var(--dauer-schnell) var(--weich);
+  }
+  .frage[open] .frage__zeichen { transform: rotate(45deg); border-color: var(--tuerkis); color: var(--tuerkis); }
+
+  .frage__antwort {
+    padding: 0 3rem 1.25rem 0.15rem;
+    color: var(--tinte-weich);
+    animation: antwort-auf var(--dauer) var(--aus);
+  }
+  @keyframes antwort-auf {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 560px) {
+    .frage__antwort { padding-right: 0.5rem; }
+  }
+</style>

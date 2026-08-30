@@ -1,0 +1,37 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import Studio from "@/components/Studio.astro";
+import Bewertungen from "@/components/Bewertungen.astro";
+import Ort from "@/components/Ort.astro";
+---
+<Basis
+  titel="Das Studio"
+  beschreibung="Kosmetik am Marktplatz in Weinheim: ein Studio im Altbau am Marktplatz, geführt von Nadja Gambino. Lernen Sie das Team und die Räume kennen."
+  bild="/fotos/empfang-leuchter.jpg"
+>
+  <section class="studiokopf">
+    <div class="schale schale--schmal">
+      <span class="marke">Über uns</span>
+      <h1>Ihr Studio für Schönheit<br />und Wohlbefinden</h1>
+      <p class="blei">
+        Genießen Sie in angenehmer Atmosphäre unser Angebot an anspruchsvollen
+        kosmetischen Behandlungen. Wir beraten Sie gerne in allen Fragen rund um Ihre
+        Schönheit und Ihr Wohlbefinden.
+      </p>
+    </div>
+  </section>
+  <Studio />
+  <Bewertungen />
+  <Ort />
+</Basis>
+
+<style>
+  .studiokopf {
+    padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(0.5rem, 1vw, 1rem);
+    background: var(--kalk-hell);
+    border-bottom: 1px solid var(--linie);
+  }
+  .studiokopf .marke { display: block; margin-bottom: 0.9rem; }
+  .studiokopf h1 { font-size: clamp(2rem, 5vw, 3.1rem); }
+  .studiokopf .blei { margin-top: 1rem; }
+</style>

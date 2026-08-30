@@ -1,0 +1,170 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import Icon from "@/components/Icon.astro";
+import { categories, treatments, addOns, addOnRule, formatPrice, priceNote } from "@/data/services";
+import { business } from "@/data/business";
+
+const gruppen = categories
+  .filter((k) => k.id !== "zusatz")
+  .map((k) => ({ k, eintraege: treatments.filter((t) => t.category === k.id) }))
+  .filter((g) => g.eintraege.length > 0);
+---
+<Basis
+  titel="Preise"
+  beschreibung="Preisliste von Kosmetik am Marktplatz in Weinheim: klassische Gesichtsbehandlung ab 60 €, Luxusbehandlung 116 €, Tiefenreinigung 55 €, Thalasso 100 €, Zusatzbehandlungen ab 10 €."
+>
+  <section class="preiskopf">
+    <div class="schale schale--schmal">
+      <span class="marke">Preisliste</span>
+      <h1>Unsere Preise</h1>
+      <p class="blei">
+        Alle Behandlungen mit Preis auf einen Blick. Sie können jede Behandlung direkt
+        anfragen — oder sie als Gutschein verschenken.
+      </p>
+      <p class="preiskopf__tasten">
+        <a href="/#zusammenstellen" class="knopf knopf--haupt">Termin zusammenstellen</a>
+        <a href="/gutschein" class="knopf knopf--linie"><Icon name="gutschein" size={17} />Als Gutschein</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="abschnitt">
+    <div class="schale schale--schmal">
+      {gruppen.map((g) => (
+        <section class="pgruppe">
+          <h2>{g.k.name}</h2>
+          <ul class="ptabelle">
+            {g.eintraege.map((t) => (
+              t.variants.length > 0
+                ? t.variants.map((v) => (
+                    <li>
+                      <a href={`/behandlungen/${t.slug}`}>
+                        <span class="ptabelle__zeichen"><Icon name={t.icon} size={20} /></span>
+                        <span class="ptabelle__wort">
+                          {t.variants.length > 1 ? `${t.name} · ${v.label}` : t.name}
+                          {v.minutes && <em>{v.minutes} Minuten</em>}
+                        </span>
+                        <span class="ptabelle__punkte" aria-hidden="true"></span>
+                        <span class="ptabelle__preis zahl">{formatPrice(v.price)}</span>
+                      </a>
+                    </li>
+                  ))
+                : (
+                    <li>
+                      <a href={`/behandlungen/${t.slug}`}>
+                        <span class="ptabelle__zeichen"><Icon name={t.icon} size={20} /></span>
+                        <span class="ptabelle__wort">{t.name}</span>
+                        <span class="ptabelle__punkte" aria-hidden="true"></span>
+                        <span class="ptabelle__preis ptabelle__preis--frei">auf Anfrage</span>
+                      </a>
+                    </li>
+                  )
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="pgruppe">
+        <h2>Zusatzbehandlungen</h2>
+        <p class="pgruppe__regel">
+          <Icon name="hinweis" size={15} /><span>{addOnRule}</span>
+        </p>
+        <ul class="ptabelle">
+          {addOns.map((z) => (
+            <li>
+              <a href="/behandlungen/augen-und-brauen">
+                <span class="ptabelle__zeichen"><Icon name={z.icon} size={20} /></span>
+                <span class="ptabelle__wort">{z.name}</span>
+                <span class="ptabelle__punkte" aria-hidden="true"></span>
+                <span class="ptabelle__preis zahl">{formatPrice(z.price)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p class="preisfuss">{priceNote}</p>
+
+      <div class="preisruf winkel">
+        <div>
+          <h2>Sie sind unsicher, was passt?</h2>
+          <p>
+            Rufen Sie uns an — wir hören zu und sagen Ihnen ehrlich, welche Behandlung
+            für Ihre Haut sinnvoll ist. Auch dann, wenn es die günstigere ist.
+          </p>
+        </div>
+        <a href={business.phone.href} class="knopf knopf--haupt">
+          <Icon name="telefon" size={17} />{business.phone.display}
+        </a>
+      </div>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .preiskopf {
+    padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(1rem, 2vw, 1.5rem);
+    background: var(--kalk-hell);
+    border-bottom: 1px solid var(--linie);
+  }
+  .preiskopf .marke { display: block; margin-bottom: 0.9rem; }
+  .preiskopf h1 { font-size: clamp(2rem, 5vw, 3.1rem); }
+  .preiskopf .blei { margin-top: 1rem; }
+  .preiskopf__tasten { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.5rem; }
+
+  .pgruppe { margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .pgruppe h2 { font-size: clamp(1.25rem, 2.6vw, 1.65rem); margin-bottom: 0.9rem; }
+
+  .pgruppe__regel {
+    display: flex; align-items: flex-start; gap: 0.5rem;
+    margin-bottom: 1rem; padding: 0.6rem 0.8rem;
+    background: var(--champagner-schleier); border-left: 2px solid var(--champagner);
+    font-size: 0.87rem; color: var(--tinte-weich);
+  }
+  .pgruppe__regel :global(svg) { color: var(--champagner-tief); flex: none; margin-top: 0.15rem; }
+
+  .ptabelle { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie-stark); }
+  .ptabelle li { border-bottom: 1px solid var(--linie); }
+  .ptabelle a {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: baseline;
+    gap: 0.7rem;
+    min-height: 54px;
+    padding: 0.85rem 0.4rem;
+    text-decoration: none; color: inherit;
+    transition: background-color var(--dauer-schnell) var(--weich);
+  }
+  .ptabelle a:hover { background: var(--papier); }
+  .ptabelle__zeichen { color: var(--champagner-tief); align-self: center; display: grid; place-items: center; }
+  .ptabelle a:hover .ptabelle__zeichen { color: var(--tuerkis-tief); }
+  .ptabelle__wort { font-size: 0.99rem; }
+  .ptabelle__wort em { display: block; font-style: normal; font-size: 0.82rem; color: var(--tinte-zart); margin-top: 0.1rem; }
+  /* Punktlinie wie in einer gedruckten Preisliste */
+  .ptabelle__punkte {
+    border-bottom: 1px dotted var(--linie-stark);
+    transform: translateY(-0.25em);
+    min-width: 1rem;
+  }
+  .ptabelle__preis { white-space: nowrap; font-size: 1rem; }
+  .ptabelle__preis--frei { font-size: 0.87rem; color: var(--tinte-zart); }
+
+  .preisfuss { font-size: 0.83rem; color: var(--tinte-zart); padding-top: 0.5rem; }
+
+  .preisruf {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 1.25rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: clamp(1.35rem, 3vw, 2rem);
+    background: var(--papier); border: 1px solid var(--linie-stark);
+  }
+  .preisruf h2 { font-size: 1.28rem; margin-bottom: 0.45rem; }
+  .preisruf p { font-size: 0.95rem; color: var(--tinte-weich); max-width: 46ch; }
+
+  @media (max-width: 560px) {
+    .ptabelle a { grid-template-columns: auto 1fr auto; row-gap: 0.15rem; }
+    .ptabelle__punkte { display: none; }
+    .preiskopf__tasten .knopf { flex: 1 1 100%; }
+    .preisruf .knopf { width: 100%; }
+  }
+</style>
