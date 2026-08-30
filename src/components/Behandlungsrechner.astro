@@ -109,7 +109,7 @@ const preisTabelle = {
         <div class="rechner__abschluss">
           <p class="rechner__gesamt">
             <span class="marke">Ihr Termin</span>
-            <span class="rechner__betrag zahl" data-betrag aria-live="polite">—</span>
+            <span class="rechner__betrag zahl" data-betrag data-leer aria-live="polite">Noch offen</span>
             <span class="rechner__dauer" data-dauer></span>
           </p>
           <a
@@ -319,6 +319,11 @@ const preisTabelle = {
   .rechner__gesamt { display: grid; gap: 0.15rem; }
   .rechner__gesamt .marke { color: var(--champagner-hell); }
   .rechner__betrag { font-size: clamp(2rem, 5vw, 2.7rem); line-height: 1.05; }
+  .rechner__betrag[data-leer] {
+    font-size: 1.05rem;
+    font-family: inherit;
+    color: color-mix(in srgb, var(--auf-dunkel) 52%, transparent);
+  }
   .rechner__dauer { font-size: 0.85rem; color: color-mix(in srgb, var(--auf-dunkel) 62%, transparent); min-height: 1.2em; }
 
   .rechner__summe [data-weiter][aria-disabled="true"] {
@@ -407,7 +412,8 @@ const preisTabelle = {
         leer.hidden = false;
         posten.hidden = true;
         posten.replaceChildren();
-        betrag.textContent = "—";
+        betrag.textContent = "Noch offen";
+        betrag.setAttribute("data-leer", "");
         dauer.textContent = "";
         weiter.setAttribute("aria-disabled", "true");
         weiter.href = "/termin";
@@ -448,6 +454,7 @@ const preisTabelle = {
       );
 
       betrag.textContent = formatPrice(gesamt);
+      betrag.removeAttribute("data-leer");
       dauer.textContent = variante.minutes
         ? `${variante.minutes} Minuten${zeilen.length > 1 ? " zuzüglich Zusatzbehandlungen" : ""}`
         : "Dauer stimmen wir mit Ihnen ab";
