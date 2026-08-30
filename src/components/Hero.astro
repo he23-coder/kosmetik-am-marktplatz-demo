@@ -91,10 +91,13 @@ const status = tagesstatus();
     overflow: hidden;
     background: var(--kalk-tief);
   }
+  /* Ohne diese Zeile erbt das Bild keine Höhe und der Ausschnitt greift nicht. */
+  .hero__platz picture { display: block; height: 100%; }
   .hero__platz img {
     width: 100%; height: 100%;
     object-fit: cover;
-    object-position: center 76%;
+    /* Ausschnitt auf die Fachwerkfassaden und die Marktstände, nicht auf die Baumkronen. */
+    object-position: center 62%;
     /* Draußen wirkt kühler und ruhiger – drinnen wird es warm. */
     filter: saturate(0.72) contrast(0.96) brightness(1.04);
     will-change: transform;
@@ -152,7 +155,7 @@ const status = tagesstatus();
 
   .hero__status {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.55rem;
     margin-top: 1.35rem;
     padding: 0.42rem 0.85rem;
@@ -167,6 +170,7 @@ const status = tagesstatus();
     border-radius: 50%;
     background: var(--tinte-zart);
     flex: none;
+    transform: translateY(-1px);
   }
   .hero__status[data-termintag="true"] .hero__punkt { background: var(--tuerkis); }
   .hero__status[data-termintag="true"] { color: var(--tinte); }
@@ -211,6 +215,13 @@ const status = tagesstatus();
   }
 
   @media (max-width: 560px) {
+    .hero__ortsschild {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      padding: 0.26rem 0.55rem;
+      white-space: nowrap;
+      top: 0.6rem;
+    }
     .hero__schwelle h1 { font-size: clamp(2.05rem, 9.4vw, 2.9rem); }
     .hero__fakten { grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
     .hero__fakten > div:last-child { grid-column: 1 / -1; }
