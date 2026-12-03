@@ -1,0 +1,261 @@
+---
+import type { GoogleReview } from "@/data/reviews";
+import { googleProfile } from "@/data/business";
+import Icon from "./Icon.astro";
+
+interface Props {
+  rezensionen: readonly GoogleReview[];
+  intervall?: number;
+}
+const { rezensionen, intervall = 9000 } = Astro.props;
+
+/**
+ * Die Karten sind Karteikarten nachempfunden — dem Papier, auf dem in einem
+ * Kosmetikstudio seit jeher notiert wird, was eine Haut braucht.
+ */
+---
+<div class="karussell" data-karussell data-intervall={intervall}>
+  <div class="karussell__buehne">
+    <div
+      class="karussell__lauf"
+      data-lauf
+      role="group"
+      aria-roledescription="Karussell"
+      aria-label="Rezensionen von Google"
+      tabindex="0"
+    >
+      {rezensionen.map((r, i) => (
+        <article
+          class="karte"
+          data-folie
+          data-index={i}
+          role="group"
+          aria-roledescription="Rezension"
+          aria-label={`${i + 1} von ${rezensionen.length}`}
+          aria-hidden={i === 0 ? undefined : "true"}
+        >
+          <div class="karte__blatt winkel">
+            <header class="karte__kopf">
+              <span class="karte__klammer" aria-hidden="true"></span>
+              <p class="karte__sterne" aria-label={`${r.rating} von 5 Sternen`}>
+                <span aria-hidden="true">
+                  {Array.from({ length: 5 }, (_, s) => (
+                    <Icon name="stern" size={15} class={s < Math.round(r.rating) ? "voll" : "leer"} />
+                  ))}
+                </span>
+              </p>
+              <p class="karte__quelle">Google&nbsp;Rezension</p>
+            </header>
+
+            <blockquote class="karte__text"><p>{r.text}</p></blockquote>
+
+            <footer class="karte__fuss">
+              <p class="karte__wer">
+                <strong>{r.author}</strong>
+                <span>{r.date}</span>
+              </p>
+              <a
+                class="karte__link"
+                href={r.permalink ?? googleProfile.reviewsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {r.permalink ? "Rezension auf Google ansehen" : "Auf Google ansehen"}
+                <Icon name="extern" size={13} />
+              </a>
+            </footer>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <div class="karussell__pult">
+    <button type="button" class="pult__knopf" data-zurueck aria-label="Vorherige Rezension">
+      <Icon name="pfeil-links" size={18} />
+    </button>
+
+    <div class="pult__punkte" role="tablist" aria-label="Rezension auswählen">
+      {rezensionen.map((_, i) => (
+        <button
+          type="button"
+          class="punkt"
+          data-punkt
+          data-ziel={i}
+          role="tab"
+          aria-selected={i === 0 ? "true" : "false"}
+          aria-label={`Rezension ${i + 1}`}
+        ><span></span></button>
+      ))}
+    </div>
+
+    <button type="button" class="pult__knopf" data-weiter aria-label="Nächste Rezension">
+      <Icon name="pfeil-rechts" size={18} />
+    </button>
+
+    <button type="button" class="pult__knopf pult__knopf--halt" data-halt aria-pressed="false">
+      <span data-halt-an><Icon name="pause" size={17} /></span>
+      <span data-halt-aus hidden><Icon name="play" size={17} /></span>
+      <span class="nur-lesen" data-halt-text>Automatischen Wechsel anhalten</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .karussell { display: grid; gap: 1.15rem; }
+
+  .karussell__buehne { position: relative; overflow: hidden; }
+
+  .karussell__lauf {
+    position: relative;
+    /* Die Höhe folgt der aktiven Karte – kurze Texte sitzen nicht in einer leeren Fläche. */
+    height: var(--folienhoehe, auto);
+    transition: height var(--dauer-lang) var(--aus);
+  }
+  .karussell__lauf:focus-visible { outline: 2px solid var(--tuerkis); outline-offset: 4px; }
+
+  .karte {
+    position: absolute;
+    inset: 0 0 auto 0;
+    opacity: 0;
+    transform: translateX(18px);
+    pointer-events: none;
+    transition: opacity var(--dauer-lang) var(--aus), transform var(--dauer-lang) var(--aus);
+  }
+  .karte[data-aktiv] { opacity: 1; transform: none; pointer-events: auto; }
+
+  /* Karteikarte: liniertes Blatt mit Klammer und Eckwinkeln. */
+  .karte__blatt {
+    background: var(--papier);
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0 27px,
+      color-mix(in srgb, var(--champagner) 13%, transparent) 27px 28px
+    );
+    background-position: 0 74px;
+    border: 1px solid var(--linie-stark);
+    padding: clamp(1.4rem, 3vw, 2.15rem);
+    padding-top: clamp(1.75rem, 3.4vw, 2.5rem);
+  }
+
+  .karte__kopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .karte__klammer {
+    position: absolute;
+    top: -7px; left: clamp(1.4rem, 3vw, 2.15rem);
+    width: 42px; height: 14px;
+    background: linear-gradient(180deg, var(--champagner-hell), var(--champagner));
+    border: 1px solid var(--champagner-tief);
+    border-radius: 1px;
+  }
+  .karte__klammer::after {
+    content: "";
+    position: absolute;
+    inset: 4px 6px auto;
+    height: 2px;
+    background: color-mix(in srgb, var(--tinte) 22%, transparent);
+  }
+
+  .karte__sterne :global(svg) { display: inline-block; vertical-align: -2px; }
+  .karte__sterne :global(.voll) { color: var(--champagner-tief); fill: var(--champagner); }
+  .karte__sterne :global(.leer) { color: var(--linie-stark); }
+
+  .karte__quelle {
+    font-size: 0.73rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tinte-zart);
+  }
+
+  .karte__text { margin: 1.1rem 0 0; }
+  .karte__text p {
+    font-family: "Marcellus", serif;
+    font-size: clamp(1.12rem, 2.1vw, 1.42rem);
+    line-height: 1.55;
+    color: var(--tinte);
+  }
+  .karte__text p::before { content: "„"; color: var(--champagner); }
+  .karte__text p::after { content: "“"; color: var(--champagner); }
+
+  .karte__fuss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.4rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--linie);
+  }
+  .karte__wer { display: grid; gap: 0.1rem; }
+  .karte__wer strong { font-weight: 500; }
+  .karte__wer span { font-size: 0.83rem; color: var(--tinte-zart); }
+
+  .karte__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding-inline: 0.15rem;
+    font-size: 0.88rem;
+    color: var(--tuerkis-tief);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+  .karte__link:hover { color: var(--tinte); }
+
+  /* --- Bedienpult --- */
+  .karussell__pult {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pult__knopf {
+    display: grid;
+    place-items: center;
+    width: 44px; height: 44px;
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante);
+    background: var(--papier);
+    color: var(--tinte);
+    cursor: pointer;
+    transition: all var(--dauer-schnell) var(--weich);
+  }
+  .pult__knopf:hover { border-color: var(--champagner-tief); background: var(--champagner-schleier); }
+  .pult__knopf--halt { margin-left: auto; }
+  .pult__knopf--halt[aria-pressed="true"] { background: var(--tinte); color: var(--auf-dunkel); border-color: var(--tinte); }
+
+  .pult__punkte { display: flex; align-items: center; gap: 0.2rem; }
+  .punkt {
+    display: grid;
+    place-items: center;
+    width: 26px; height: 44px;
+    cursor: pointer;
+  }
+  .punkt span {
+    display: block;
+    width: 100%; height: 2px;
+    background: var(--linie-stark);
+    transition: background-color var(--dauer) var(--weich), height var(--dauer) var(--weich);
+  }
+  .punkt:hover span { background: var(--champagner); }
+  .punkt[aria-selected="true"] span { background: var(--tuerkis); height: 3px; }
+
+  @media (max-width: 520px) {
+    .karte__kopf { flex-wrap: wrap; gap: 0.4rem; }
+    .karte__fuss { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+
+<script>
+  import { karussellStarten } from "@/lib/karussell";
+  document.querySelectorAll<HTMLElement>("[data-karussell]").forEach(karussellStarten);
+</script>

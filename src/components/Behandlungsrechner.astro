@@ -1,0 +1,482 @@
+---
+import { bookableTreatments, addOns, addOnRule, formatPrice, priceLabel } from "@/data/services";
+import Icon from "./Icon.astro";
+
+/**
+ * „Ihre Behandlung zusammenstellen“
+ *
+ * Bildet die Regel der veröffentlichten Preisliste ab: Zusatzbehandlungen sind
+ * nur gemeinsam mit einer Gesichtsbehandlung buchbar. Deshalb bleiben die
+ * Zusatzfelder gesperrt, bis eine Grundbehandlung gewählt ist — mit sichtbarer
+ * Begründung statt eines stummen, toten Bedienelements.
+ *
+ * Alle Preise stammen aus src/data/services.ts. In diesem Skript wird kein
+ * einziger Betrag noch einmal von Hand notiert.
+ */
+const basis = bookableTreatments.filter((t) => !t.priceOnRequest);
+const aufAnfrage = bookableTreatments.filter((t) => t.priceOnRequest);
+
+const preisTabelle = {
+  basis: Object.fromEntries(basis.map((t) => [t.slug, t.variants.map((v) => ({ label: v.label, price: v.price, minutes: v.minutes }))])),
+  zusatz: Object.fromEntries(addOns.map((z) => [z.id, z.price])),
+};
+---
+<section class="rechner abschnitt" id="zusammenstellen" aria-labelledby="rechner-titel">
+  <div class="schale">
+    <div class="kopfzeile rechner__kopf">
+      <span class="marke">Ihre Behandlung</span>
+      <h2 id="rechner-titel">Stellen Sie Ihren Termin zusammen</h2>
+      <p class="blei">
+        Wählen Sie eine Grundbehandlung und ergänzen Sie, was Sie zusätzlich möchten.
+        Sie sehen sofort, was Ihr Termin kostet — bevor Sie anfragen.
+      </p>
+    </div>
+
+    <div class="rechner__buehne winkel">
+      <!-- Schritt 1: Grundbehandlung -->
+      <fieldset class="rechner__block">
+        <legend class="rechner__legende">Grundbehandlung</legend>
+
+        <div class="rechner__auswahl" role="radiogroup" aria-labelledby="rechner-titel">
+          {basis.map((t) => (
+            <label class="wahl">
+              <input type="radio" name="grundbehandlung" value={t.slug} data-basis />
+              <span class="wahl__flaeche">
+                <span class="wahl__zeichen"><Icon name={t.icon} size={26} /></span>
+                <span class="wahl__wort">
+                  <strong>{t.name}</strong>
+                  <small>{t.short}</small>
+                </span>
+                <span class="wahl__preis zahl">{priceLabel(t)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+
+        {aufAnfrage.length > 0 && (
+          <p class="rechner__hinweis">
+            <Icon name="telefon" size={15} />
+            <span>
+              {aufAnfrage.map((t) => t.name).join(" und ")} stellen wir individuell zusammen.
+              Den Preis nennen wir Ihnen im Beratungsgespräch —
+              <a href="/termin" class="verweis">fragen Sie den Termin hier an</a>.
+            </span>
+          </p>
+        )}
+      </fieldset>
+
+      <!-- Länge, sobald sie veröffentlicht ist -->
+      <fieldset class="rechner__block rechner__block--variante" data-variantenblock hidden>
+        <legend class="rechner__legende">Ausführung</legend>
+        <div class="rechner__varianten" data-varianten></div>
+      </fieldset>
+
+      <!-- Schritt 3: Zusatzbehandlungen -->
+      <fieldset class="rechner__block">
+        <legend class="rechner__legende">Zusatzbehandlungen</legend>
+
+        <p class="rechner__regel" data-regel>
+          <Icon name="hinweis" size={15} />
+          <span>{addOnRule} Wählen Sie zuerst oben eine Behandlung aus.</span>
+        </p>
+
+        <div class="rechner__zusatz" data-zusatzfeld>
+          {addOns.map((z) => (
+            <label class="zusatz">
+              <input type="checkbox" name="zusatz" value={z.id} data-zusatz disabled />
+              <span class="zusatz__flaeche">
+                <Icon name={z.icon} size={19} />
+                <span class="zusatz__wort">
+                  <strong>{z.name}</strong>
+                  <small>{z.note}</small>
+                </span>
+                <span class="zusatz__preis zahl">+ {formatPrice(z.price)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <!-- Ergebnis -->
+      <div class="rechner__summe" data-summe>
+        <div class="rechner__zeilen">
+          <p class="rechner__leer" data-leer>
+            Noch keine Behandlung gewählt.
+          </p>
+          <ul class="rechner__posten" data-posten hidden></ul>
+        </div>
+
+        <div class="rechner__abschluss">
+          <p class="rechner__gesamt">
+            <span class="marke">Ihr Termin</span>
+            <span class="rechner__betrag zahl" data-betrag data-leer aria-live="polite">Noch offen</span>
+            <span class="rechner__dauer" data-dauer></span>
+          </p>
+          <a
+            class="knopf knopf--akzent knopf--breit"
+            data-weiter
+            href="/termin"
+            aria-disabled="true"
+          >
+            <Icon name="pfeil-rechts" size={18} />
+            Diese Zusammenstellung anfragen
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" data-rechner-preise set:html={JSON.stringify(preisTabelle)} is:inline />
+
+<style>
+  .rechner { background: var(--kalk-hell); }
+  .rechner__kopf { max-width: 58ch; }
+
+  .rechner__buehne {
+    display: grid;
+    gap: 0;
+    background: var(--papier);
+    border: 1px solid var(--linie-stark);
+  }
+
+  .rechner__block {
+    margin: 0;
+    padding: clamp(1.35rem, 3vw, 2rem);
+    border: 0;
+    border-bottom: 1px solid var(--linie);
+    min-width: 0;
+  }
+
+  .rechner__legende {
+    position: relative;
+    padding: 0 0 0 0.95rem;
+    margin-bottom: 1.1rem;
+    font-family: "Marcellus", serif;
+    font-size: 1.16rem;
+  }
+  /* Balkenkopf statt Nummernkreis: dasselbe Fachwerkdetail wie überall sonst. */
+  .rechner__legende::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.28em;
+    width: 3px; height: 1.05em;
+    background: var(--champagner);
+  }
+
+  /* --- Grundbehandlung: liegende Balken --- */
+  .rechner__auswahl { display: grid; gap: 0.5rem; }
+
+  .wahl input { position: absolute; opacity: 0; pointer-events: none; }
+
+  .wahl__flaeche {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 60px;
+    padding: 0.7rem 0.95rem;
+    background: var(--kalk-hell);
+    border: 1px solid var(--linie);
+    border-left: 3px solid var(--linie-stark);
+    border-radius: var(--kante);
+    cursor: pointer;
+    transition:
+      border-color var(--dauer-schnell) var(--weich),
+      background-color var(--dauer-schnell) var(--weich),
+      transform var(--dauer-schnell) var(--weich);
+  }
+  .wahl__flaeche:hover { background: var(--papier); border-color: var(--champagner); transform: translateX(2px); }
+
+  .wahl input:focus-visible + .wahl__flaeche {
+    outline: 2px solid var(--tuerkis);
+    outline-offset: 2px;
+  }
+  .wahl input:checked + .wahl__flaeche {
+    background: var(--tuerkis-hell);
+    border-color: var(--tuerkis);
+    border-left-color: var(--tuerkis);
+    border-left-width: 3px;
+  }
+
+  .wahl__zeichen { color: var(--champagner-tief); flex: none; display: grid; place-items: center; }
+  .wahl input:checked + .wahl__flaeche .wahl__zeichen { color: var(--tuerkis-tief); }
+
+  .wahl__wort { display: grid; gap: 0.1rem; min-width: 0; }
+  .wahl__wort strong { font-weight: 500; font-size: 1rem; }
+  .wahl__wort small { font-size: 0.83rem; color: var(--tinte-zart); }
+  .wahl__preis { font-size: 0.95rem; color: var(--tinte-weich); white-space: nowrap; }
+  .wahl input:checked + .wahl__flaeche .wahl__preis { color: var(--tuerkis-tief); }
+
+  /* --- Varianten --- */
+  .rechner__varianten { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .rechner__varianten label { position: relative; }
+  .rechner__varianten input { position: absolute; opacity: 0; pointer-events: none; }
+  .rechner__varianten span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.5rem 1rem;
+    background: var(--kalk-hell);
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante);
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all var(--dauer-schnell) var(--weich);
+  }
+  .rechner__varianten span:hover { border-color: var(--champagner); }
+  .rechner__varianten input:focus-visible + span { outline: 2px solid var(--tuerkis); outline-offset: 2px; }
+  .rechner__varianten input:checked + span {
+    background: var(--tuerkis-hell);
+    border-color: var(--tuerkis);
+    color: var(--tuerkis-tief);
+  }
+
+  /* --- Zusatzbehandlungen --- */
+  .rechner__regel,
+  .rechner__hinweis {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.62rem 0.8rem;
+    background: var(--champagner-schleier);
+    border-left: 2px solid var(--champagner);
+    border-radius: 0 var(--kante) var(--kante) 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--tinte-weich);
+  }
+  .rechner__hinweis { margin: 1rem 0 0; }
+  .rechner__regel :global(svg),
+  .rechner__hinweis :global(svg) { color: var(--champagner-tief); flex: none; margin-top: 0.16rem; }
+  .rechner__regel[data-frei="ja"] {
+    background: var(--erfolg-flaeche);
+    border-left-color: var(--erfolg);
+    color: var(--erfolg);
+  }
+
+  .rechner__zusatz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
+
+  .zusatz input { position: absolute; opacity: 0; pointer-events: none; }
+  .zusatz__flaeche {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 56px;
+    height: 100%;
+    padding: 0.6rem 0.8rem;
+    background: var(--kalk-hell);
+    border: 1px dashed var(--linie-stark);
+    border-radius: var(--kante);
+    cursor: pointer;
+    transition: all var(--dauer-schnell) var(--weich);
+  }
+  .zusatz input:disabled + .zusatz__flaeche { opacity: 0.45; cursor: not-allowed; }
+  .zusatz input:not(:disabled) + .zusatz__flaeche:hover { border-color: var(--champagner); background: var(--papier); }
+  .zusatz input:focus-visible + .zusatz__flaeche { outline: 2px solid var(--tuerkis); outline-offset: 2px; }
+  .zusatz input:checked + .zusatz__flaeche {
+    background: var(--tuerkis-hell);
+    border-style: solid;
+    border-color: var(--tuerkis);
+  }
+  .zusatz__flaeche > :global(svg) { color: var(--champagner-tief); flex: none; }
+  .zusatz input:checked + .zusatz__flaeche > :global(svg) { color: var(--tuerkis-tief); }
+  .zusatz__wort { display: grid; gap: 0.05rem; min-width: 0; }
+  .zusatz__wort strong { font-weight: 500; font-size: 0.92rem; }
+  .zusatz__wort small { font-size: 0.78rem; color: var(--tinte-zart); line-height: 1.35; }
+  .zusatz__preis { font-size: 0.88rem; color: var(--tinte-weich); white-space: nowrap; }
+
+  /* --- Summe --- */
+  .rechner__summe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    padding: clamp(1.35rem, 3vw, 2rem);
+    background: var(--tinte);
+    color: var(--auf-dunkel);
+  }
+
+  .rechner__leer { font-size: 0.92rem; color: color-mix(in srgb, var(--auf-dunkel) 55%, transparent); }
+
+  .rechner__posten { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .rechner__posten li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: color-mix(in srgb, var(--auf-dunkel) 82%, transparent);
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--auf-dunkel) 13%, transparent);
+  }
+  .rechner__posten li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .rechner__abschluss { display: grid; gap: 0.85rem; min-width: min(19rem, 100%); }
+  .rechner__gesamt { display: grid; gap: 0.15rem; }
+  .rechner__gesamt .marke { color: var(--champagner-hell); }
+  .rechner__betrag { font-size: clamp(2rem, 5vw, 2.7rem); line-height: 1.05; }
+  .rechner__betrag[data-leer] {
+    font-size: 1.05rem;
+    font-family: inherit;
+    color: color-mix(in srgb, var(--auf-dunkel) 52%, transparent);
+  }
+  .rechner__dauer { font-size: 0.85rem; color: color-mix(in srgb, var(--auf-dunkel) 62%, transparent); min-height: 1.2em; }
+
+  .rechner__summe [data-weiter][aria-disabled="true"] {
+    opacity: 0.42;
+    pointer-events: none;
+  }
+
+  @media (max-width: 720px) {
+    .rechner__zusatz { grid-template-columns: 1fr; }
+    .rechner__summe { grid-template-columns: 1fr; align-items: stretch; }
+    .rechner__abschluss { min-width: 0; }
+    .wahl__flaeche { grid-template-columns: auto 1fr; row-gap: 0.3rem; }
+    .wahl__preis { grid-column: 2; justify-self: start; }
+  }
+</style>
+
+<script>
+  import { formatPrice } from "@/lib/preis";
+
+  interface Variante { label: string; price: number; minutes: number | null }
+  interface Tabelle { basis: Record<string, Variante[]>; zusatz: Record<string, number> }
+
+  const wurzel = document.querySelector<HTMLElement>(".rechner");
+  const datenknoten = document.querySelector<HTMLScriptElement>("[data-rechner-preise]");
+
+  if (wurzel && datenknoten) {
+    const tabelle: Tabelle = JSON.parse(datenknoten.textContent || "{}");
+
+    const basisFelder = Array.from(wurzel.querySelectorAll<HTMLInputElement>("[data-basis]"));
+    const zusatzFelder = Array.from(wurzel.querySelectorAll<HTMLInputElement>("[data-zusatz]"));
+    const variantenBlock = wurzel.querySelector<HTMLElement>("[data-variantenblock]")!;
+    const variantenFeld = wurzel.querySelector<HTMLElement>("[data-varianten]")!;
+    const regel = wurzel.querySelector<HTMLElement>("[data-regel]")!;
+    const regelText = regel.querySelector("span")!;
+    const leer = wurzel.querySelector<HTMLElement>("[data-leer]")!;
+    const posten = wurzel.querySelector<HTMLElement>("[data-posten]")!;
+    const betrag = wurzel.querySelector<HTMLElement>("[data-betrag]")!;
+    const dauer = wurzel.querySelector<HTMLElement>("[data-dauer]")!;
+    const weiter = wurzel.querySelector<HTMLAnchorElement>("[data-weiter]")!;
+
+    let gewaehlteVariante = 0;
+
+    const aktuelleBasis = () => basisFelder.find((f) => f.checked);
+
+    const variantenZeichnen = (slug: string) => {
+      const varianten = tabelle.basis[slug] ?? [];
+      if (varianten.length < 2) {
+        variantenBlock.hidden = true;
+        variantenFeld.replaceChildren();
+        gewaehlteVariante = 0;
+        return;
+      }
+      variantenBlock.hidden = false;
+      variantenFeld.replaceChildren(
+        ...varianten.map((v, i) => {
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "variante";
+          input.value = String(i);
+          input.checked = i === gewaehlteVariante;
+          input.addEventListener("change", () => { gewaehlteVariante = i; rechnen(); });
+          const span = document.createElement("span");
+          span.textContent = `${v.label} · ${formatPrice(v.price)}`;
+          label.append(input, span);
+          return label;
+        }),
+      );
+    };
+
+    const rechnen = () => {
+      const basis = aktuelleBasis();
+      const frei = Boolean(basis);
+
+      zusatzFelder.forEach((f) => {
+        f.disabled = !frei;
+        if (!frei) f.checked = false;
+      });
+
+      regel.dataset.frei = frei ? "ja" : "nein";
+      regelText.textContent = frei
+        ? "Sie können jetzt Zusatzbehandlungen zu Ihrer Gesichtsbehandlung hinzufügen."
+        : "Zusatzbehandlungen buchen wir ausschließlich gemeinsam mit einer Gesichtsbehandlung. Wählen Sie zuerst oben eine Behandlung aus.";
+
+      if (!basis) {
+        leer.hidden = false;
+        posten.hidden = true;
+        posten.replaceChildren();
+        betrag.textContent = "Noch offen";
+        betrag.setAttribute("data-leer", "");
+        dauer.textContent = "";
+        weiter.setAttribute("aria-disabled", "true");
+        weiter.href = "/termin";
+        return;
+      }
+
+      const varianten = tabelle.basis[basis.value] ?? [];
+      const variante = varianten[gewaehlteVariante] ?? varianten[0];
+      const name = basis.closest("label")!.querySelector("strong")!.textContent!;
+
+      const zeilen: Array<{ text: string; preis: number }> = [];
+      zeilen.push({
+        text: varianten.length > 1 ? `${name} · ${variante.label}` : name,
+        preis: variante.price,
+      });
+
+      zusatzFelder.filter((f) => f.checked).forEach((f) => {
+        zeilen.push({
+          text: f.closest("label")!.querySelector("strong")!.textContent!,
+          preis: tabelle.zusatz[f.value] ?? 0,
+        });
+      });
+
+      const gesamt = zeilen.reduce((s, z) => s + z.preis, 0);
+
+      leer.hidden = true;
+      posten.hidden = false;
+      posten.replaceChildren(
+        ...zeilen.map((z) => {
+          const li = document.createElement("li");
+          const a = document.createElement("span");
+          a.textContent = z.text;
+          const b = document.createElement("span");
+          b.textContent = formatPrice(z.preis);
+          li.append(a, b);
+          return li;
+        }),
+      );
+
+      betrag.textContent = formatPrice(gesamt);
+      betrag.removeAttribute("data-leer");
+      dauer.textContent = variante.minutes
+        ? `${variante.minutes} Minuten${zeilen.length > 1 ? " zuzüglich Zusatzbehandlungen" : ""}`
+        : "Dauer stimmen wir mit Ihnen ab";
+
+      const p = new URLSearchParams({ behandlung: basis.value });
+      if (varianten.length > 1) p.set("variante", String(gewaehlteVariante));
+      const gewaehlteZusaetze = zusatzFelder.filter((f) => f.checked).map((f) => f.value);
+      if (gewaehlteZusaetze.length) p.set("zusatz", gewaehlteZusaetze.join(","));
+
+      weiter.href = `/termin?${p.toString()}#assistent`;
+      weiter.removeAttribute("aria-disabled");
+    };
+
+    basisFelder.forEach((f) =>
+      f.addEventListener("change", () => {
+        gewaehlteVariante = 0;
+        variantenZeichnen(f.value);
+        rechnen();
+      }),
+    );
+    zusatzFelder.forEach((f) => f.addEventListener("change", rechnen));
+
+    rechnen();
+  }
+</script>

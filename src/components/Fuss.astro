@@ -1,0 +1,198 @@
+---
+import { business, addressLine, googleProfile } from "@/data/business";
+import { mainNav, legalNav } from "@/data/navigation";
+import { treatments } from "@/data/services";
+import Wortmarke from "./Wortmarke.astro";
+import Icon from "./Icon.astro";
+
+const jahr = new Date().getFullYear();
+const beliebt = treatments.slice(0, 5);
+---
+<footer class="fuss">
+  <div class="fuss__streifen strebe" aria-hidden="true"></div>
+
+  <div class="schale fuss__gitter">
+    <div class="fuss__marke">
+      <Wortmarke />
+      <p class="fuss__satz">
+        Ihr Kosmetikstudio direkt am Weinheimer Marktplatz. Wir arbeiten mit Terminen,
+        damit für jede Behandlung genug Ruhe bleibt.
+      </p>
+      <a href={business.phone.href} class="fuss__ruf">
+        <Icon name="telefon" size={18} />
+        <span>{business.phone.display}</span>
+      </a>
+    </div>
+
+    <nav class="fuss__spalte" aria-label="Seiten">
+      <h2 class="marke">Seiten</h2>
+      <ul>
+        {mainNav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href="/kontakt">Kontakt & Anfahrt</a></li>
+      </ul>
+    </nav>
+
+    <nav class="fuss__spalte" aria-label="Behandlungen">
+      <h2 class="marke">Behandlungen</h2>
+      <ul>
+        {beliebt.map((t) => <li><a href={`/behandlungen/${t.slug}`}>{t.name}</a></li>)}
+        <li><a href="/behandlungen">Alle Behandlungen</a></li>
+      </ul>
+    </nav>
+
+    <div class="fuss__spalte">
+      <h2 class="marke">Hier finden Sie uns</h2>
+      <address class="fuss__adresse">
+        {business.legalName}<br />
+        {business.address.street}<br />
+        {business.address.postalCode} {business.address.city}
+      </address>
+      <ul class="fuss__zeiten">
+        {business.opening.rows.map((r) => (
+          <li><span>{r.label}</span><span>{r.value}</span></li>
+        ))}
+      </ul>
+      <a
+        href={googleProfile.directionsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fuss__route"
+      >
+        <Icon name="route" size={16} />
+        <span>Route planen</span>
+        <Icon name="extern" size={13} />
+      </a>
+    </div>
+  </div>
+
+  <div class="schale fuss__leiste">
+    <p>© {jahr} {business.legalName}</p>
+    <nav aria-label="Rechtliches">
+      <ul>
+        {legalNav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <p class="fuss__quelle">
+      <span class="nur-lesen">Adresse: </span>{addressLine}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .fuss {
+    margin-top: clamp(3rem, 7vw, 6rem);
+    background: var(--tinte);
+    color: var(--auf-dunkel);
+  }
+  .fuss__streifen { height: 6px; opacity: 0.35; }
+
+  .fuss__gitter {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: clamp(1.75rem, 4vw, 3rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .fuss :global(.wortmarke) { color: var(--auf-dunkel); }
+  .fuss :global(.wortmarke__zusatz) { color: var(--champagner-hell); }
+
+  .fuss__satz {
+    margin-top: 1.1rem;
+    max-width: 34ch;
+    font-size: 0.93rem;
+    color: color-mix(in srgb, var(--auf-dunkel) 74%, transparent);
+  }
+
+  .fuss__ruf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-top: 1.1rem;
+    font-size: 1.02rem;
+    text-decoration: none;
+    color: var(--champagner-hell);
+    transition: color var(--dauer-schnell) var(--weich);
+  }
+  .fuss__ruf:hover { color: #fff; }
+
+  .fuss__spalte .marke { color: var(--champagner-hell); display: block; margin-bottom: 1rem; }
+  .fuss__spalte ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
+  .fuss__spalte li a {
+    display: block;
+    padding: 0.32rem 0;
+    font-size: 0.93rem;
+    text-decoration: none;
+    color: color-mix(in srgb, var(--auf-dunkel) 78%, transparent);
+    transition: color var(--dauer-schnell) var(--weich);
+  }
+  .fuss__spalte li a:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .fuss__adresse {
+    font-style: normal;
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--auf-dunkel) 78%, transparent);
+  }
+
+  .fuss__zeiten {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.88rem;
+  }
+  .fuss__zeiten li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: color-mix(in srgb, var(--auf-dunkel) 74%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--auf-dunkel) 12%, transparent);
+    padding-bottom: 0.3rem;
+  }
+
+  .fuss__route {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: var(--champagner-hell);
+  }
+  .fuss__route:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .fuss__leiste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.15rem;
+    border-top: 1px solid color-mix(in srgb, var(--auf-dunkel) 14%, transparent);
+    font-size: 0.83rem;
+    color: color-mix(in srgb, var(--auf-dunkel) 62%, transparent);
+  }
+  .fuss__leiste nav ul { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; }
+  .fuss__leiste a {
+    display: inline-block;
+    padding: 0.3rem 0;
+    text-decoration: none;
+    color: inherit;
+  }
+  .fuss__leiste a:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+  .fuss__quelle { font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 980px) {
+    .fuss__gitter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .fuss__marke { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .fuss__gitter { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .fuss__leiste { justify-content: flex-start; }
+    /* Platz für die schwebende Schnellhilfe */
+    .fuss__leiste { padding-bottom: 4.75rem; }
+  }
+</style>

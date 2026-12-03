@@ -1,0 +1,51 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import Icon from "@/components/Icon.astro";
+import { mainNav } from "@/data/navigation";
+import { business } from "@/data/business";
+---
+<Basis titel="Seite nicht gefunden" beschreibung="Diese Seite gibt es nicht. Hier finden Sie zurück zu den Behandlungen, Preisen und zur Terminanfrage.">
+  <section class="abschnitt">
+    <div class="schale schale--schmal vierhundert">
+      <span class="marke">Fehler 404</span>
+      <h1>Diese Seite gibt es nicht</h1>
+      <p class="blei">
+        Vielleicht hat sich die Adresse geändert. Hier kommen Sie weiter — oder rufen
+        Sie uns einfach an.
+      </p>
+
+      <ul class="vierhundert__wege">
+        {mainNav.map((n) => (
+          <li><a href={n.href} class="winkel"><span>{n.label}</span><Icon name="pfeil-rechts" size={16} /></a></li>
+        ))}
+      </ul>
+
+      <p class="vierhundert__ruf">
+        <a href={business.phone.href} class="knopf knopf--haupt">
+          <Icon name="telefon" size={17} />{business.phone.display}
+        </a>
+        <a href="/" class="knopf knopf--linie">Zur Startseite</a>
+      </p>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .vierhundert { text-align: center; }
+  .vierhundert .marke { display: block; margin-bottom: 0.9rem; }
+  .vierhundert .blei { margin-top: 1rem; margin-inline: auto; max-width: 46ch; }
+  .vierhundert__wege {
+    list-style: none; margin: 2rem 0 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem;
+  }
+  .vierhundert__wege a {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    min-height: 52px; padding: 0.7rem 0.95rem;
+    background: var(--papier); border: 1px solid var(--linie);
+    text-decoration: none; color: inherit;
+    transition: border-color var(--dauer-schnell) var(--weich);
+  }
+  .vierhundert__wege a:hover { border-color: var(--champagner); }
+  .vierhundert__wege :global(svg) { color: var(--champagner-tief); }
+  .vierhundert__ruf { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; margin-top: 2rem; }
+</style>

@@ -1,0 +1,146 @@
+---
+import { mainNav } from "@/data/navigation";
+import { business } from "@/data/business";
+import Wortmarke from "./Wortmarke.astro";
+import Icon from "./Icon.astro";
+
+const pfad = Astro.url.pathname.replace(/\/$/, "") || "/";
+const aktiv = (href: string) => pfad === href || pfad.startsWith(href + "/");
+---
+<header class="kopf">
+  <div class="kopf__reihe schale">
+    <a href="/" class="kopf__marke" aria-label={`${business.name} – zur Startseite`}>
+      <Wortmarke klein />
+    </a>
+
+    <nav class="kopf__nav" aria-label="Hauptnavigation">
+      <ul>
+        {mainNav.map((n) => (
+          <li>
+            <a href={n.href} aria-current={aktiv(n.href) ? "page" : undefined}>
+              <span class="kopf__lang">{n.label}</span>
+              <span class="kopf__kurz">{n.short}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="kopf__tat">
+      <a href={business.phone.href} class="kopf__ruf" aria-label={`Anrufen: ${business.phone.display}`}>
+        <Icon name="telefon" size={17} />
+        <span>{business.phone.display}</span>
+      </a>
+      <a href="/termin" class="knopf knopf--haupt kopf__termin">Termin anfragen</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .kopf {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--kalk) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .kopf__reihe {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: var(--kopf-hoehe);
+  }
+
+  .kopf__marke { text-decoration: none; }
+
+  .kopf__nav ul {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.5rem, 2vw, 1.6rem);
+    list-style: none;
+    margin: 0; padding: 0;
+  }
+  .kopf__nav a {
+    position: relative;
+    display: block;
+    padding: 0.55rem 0.15rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: var(--tinte-weich);
+    transition: color var(--dauer-schnell) var(--weich);
+  }
+  .kopf__nav a::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0.28rem;
+    height: 1px;
+    background: var(--champagner);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dauer) var(--aus);
+  }
+  .kopf__nav a:hover { color: var(--tinte); }
+  .kopf__nav a:hover::after { transform: scaleX(1); }
+  .kopf__nav a[aria-current="page"] { color: var(--tinte); }
+  .kopf__nav a[aria-current="page"]::after { transform: scaleX(1); background: var(--champagner-tief); }
+
+  .kopf__kurz { display: none; }
+
+  .kopf__tat { display: flex; align-items: center; gap: 0.85rem; }
+
+  .kopf__ruf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding-inline: 0.35rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: var(--tinte);
+    transition: color var(--dauer-schnell) var(--weich);
+  }
+  .kopf__ruf:hover { color: var(--tuerkis-tief); }
+  .kopf__termin { padding-inline: 1.1rem; }
+
+  /* --- Tablet: Telefonnummer wird zum Zeichen --- */
+  @media (max-width: 1080px) {
+    .kopf__ruf span { display: none; }
+    .kopf__ruf { padding-inline: 0.6rem; border: 1px solid var(--linie-stark); border-radius: var(--kante); }
+  }
+
+  /* --- Mobil: zwei Zeilen, alle Ziele bleiben sichtbar, kein Burger --- */
+  @media (max-width: 860px) {
+    .kopf__reihe {
+      grid-template-columns: auto auto;
+      grid-template-areas: "marke tat" "nav nav";
+      gap: 0.2rem 0.75rem;
+      justify-content: space-between;
+      padding-block: 0.45rem 0;
+    }
+    .kopf__marke { grid-area: marke; }
+    .kopf__tat { grid-area: tat; }
+    .kopf__nav { grid-area: nav; margin-inline: calc(var(--rand) * -1); }
+    .kopf__nav ul {
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding-inline: var(--rand);
+      border-top: 1px solid var(--linie-zart);
+      margin-top: 0.35rem;
+    }
+    .kopf__nav a { padding: 0.62rem 0.1rem; font-size: 0.83rem; }
+    .kopf__nav a::after { bottom: 0.2rem; }
+    .kopf__termin { padding-inline: 0.85rem; font-size: 0.86rem; min-height: 42px; }
+  }
+
+  @media (max-width: 420px) {
+    .kopf__lang { display: none; }
+    .kopf__kurz { display: inline; }
+    .kopf__nav a { font-size: 0.79rem; }
+    .kopf__termin { padding-inline: 0.7rem; font-size: 0.82rem; }
+  }
+</style>

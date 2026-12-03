@@ -1,0 +1,289 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import TerminAssistent from "@/components/TerminAssistent.astro";
+import Fragen from "@/components/Fragen.astro";
+import Icon from "@/components/Icon.astro";
+import { treatments, categories, addOns, addOnRule, formatPrice, startingPrice, priceLabel, priceNote } from "@/data/services";
+import { business } from "@/data/business";
+
+export function getStaticPaths() {
+  return treatments.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+
+const { t } = Astro.props;
+const kategorie = categories.find((k) => k.id === t.category)!;
+const ab = startingPrice(t);
+const verwandt = treatments.filter((x) => x.slug !== t.slug && x.category === t.category).slice(0, 3);
+const bild = t.photo ?? "/fotos/kabine-behandlung.jpg";
+
+const strukturdaten = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: t.name,
+  serviceType: kategorie.name,
+  description: t.lead,
+  provider: { "@type": "BeautySalon", name: business.name },
+  areaServed: business.address.city,
+  ...(ab !== null && {
+    offers: t.variants.map((v) => ({
+      "@type": "Offer",
+      name: v.label,
+      price: v.price.toFixed(2),
+      priceCurrency: "EUR",
+    })),
+  }),
+};
+---
+<Basis
+  titel={t.name}
+  beschreibung={`${t.name} bei Kosmetik am Marktplatz in Weinheim. ${t.short} ${ab !== null ? `Ab ${formatPrice(ab)}.` : "Preis auf Anfrage."} Termin anfragen unter ${business.phone.display}.`}
+  bild={bild}
+  strukturdaten={strukturdaten}
+>
+  <article>
+    <!-- Kopf -->
+    <section class="bkopf">
+      <div class="schale bkopf__gitter">
+        <div class="bkopf__wort">
+          <nav class="krumen" aria-label="Sie sind hier">
+            <a href="/behandlungen">Behandlungen</a>
+            <span aria-hidden="true">·</span>
+            <span>{kategorie.name}</span>
+          </nav>
+
+          <span class="bkopf__zeichen"><Icon name={t.icon} size={38} /></span>
+          <h1>{t.name}</h1>
+          {t.seriesName && <p class="bkopf__serie">{t.seriesName}</p>}
+          <p class="blei">{t.lead}</p>
+
+          <dl class="bkopf__eckdaten">
+            <div>
+              <dt>Preis</dt>
+              <dd class="zahl">
+                {priceLabel(t)}
+              </dd>
+            </div>
+            <div>
+              <dt>Dauer</dt>
+              <dd>
+                {t.variants.some((v) => v.minutes)
+                  ? t.variants.filter((v) => v.minutes).map((v) => `${v.minutes} Min.`).join(" / ")
+                  : "nach Absprache"}
+              </dd>
+            </div>
+            <div>
+              <dt>Bereich</dt>
+              <dd>{kategorie.name}</dd>
+            </div>
+          </dl>
+
+          <p class="bkopf__tasten">
+            <a href="#assistent" class="knopf knopf--akzent">
+              <Icon name="kalender" size={17} />Termin für {t.name} anfragen
+            </a>
+            <a href={business.phone.href} class="knopf knopf--linie">
+              <Icon name="telefon" size={17} />{business.phone.display}
+            </a>
+          </p>
+        </div>
+
+        <figure class="bkopf__bild winkel">
+          <picture>
+            <source srcset={bild.replace(".jpg", ".webp")} type="image/webp" />
+            <img src={bild} alt={`Eindruck aus dem Studio zur Behandlung ${t.name}`} width="800" height="600" loading="eager" decoding="async" />
+          </picture>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Inhalt -->
+    <section class="abschnitt btext">
+      <div class="schale btext__gitter">
+        <div class="btext__lauf">
+          {t.body.map((p) => <p>{p}</p>)}
+        </div>
+
+        <aside class="btext__rand">
+          <div class="randblock winkel">
+            <h2>Passend, wenn …</h2>
+            <ul>
+              {t.forWhom.map((f) => <li><Icon name="haken" size={15} /><span>{f}</span></li>)}
+            </ul>
+          </div>
+
+          <div class="randblock randblock--preis winkel">
+            <h2>{t.variants.length > 1 ? "Preise" : "Preis"}</h2>
+            {t.variants.length > 0 ? (
+              <ul class="preisliste">
+                {t.variants.map((v) => (
+                  <li>
+                    <span>{v.label}{v.note && <em> · {v.note}</em>}</span>
+                    <span class="zahl">{formatPrice(v.price)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="randblock__satz">
+                Diese Behandlung stellen wir individuell zusammen. Den Preis nennen wir
+                Ihnen verbindlich im Beratungsgespräch, bevor wir beginnen.
+              </p>
+            )}
+            <p class="randblock__fussnote">{priceNote}</p>
+          </div>
+
+          {t.category !== "zusatz" && (
+            <div class="randblock winkel">
+              <h2>Dazu kombinierbar</h2>
+              <ul class="preisliste">
+                {addOns.map((z) => (
+                  <li><span>{z.name}</span><span class="zahl">+ {formatPrice(z.price)}</span></li>
+                ))}
+              </ul>
+              <p class="randblock__fussnote">{addOnRule}</p>
+            </div>
+          )}
+        </aside>
+      </div>
+    </section>
+
+    <Fragen
+      fragen={t.faqs}
+      titel={`Fragen zur ${t.name}`}
+      auge="Gut zu wissen"
+      id="fragen-behandlung"
+    />
+
+    <!-- Termin: direkt hier, mit vorausgewählter Behandlung -->
+    <section class="abschnitt abschnitt--putz">
+      <div class="schale">
+        <TerminAssistent
+          eingebettet
+          vorauswahl={t.category === "zusatz" ? undefined : t.slug}
+          titel={`Termin für ${t.name}`}
+          einleitung={
+            t.category === "zusatz"
+              ? `${addOnRule} Wählen Sie hier Ihre Gesichtsbehandlung und ergänzen Sie im ersten Schritt, was dazukommen soll.`
+              : "Ihre Behandlung ist bereits ausgewählt. Sie müssen nur noch den Wunschtermin und Ihre Kontaktdaten angeben."
+          }
+        />
+      </div>
+    </section>
+
+    {verwandt.length > 0 && (
+      <section class="abschnitt abschnitt--eng">
+        <div class="schale">
+          <h2 class="verwandt__titel">Weitere Behandlungen aus diesem Bereich</h2>
+          <ul class="verwandt">
+            {verwandt.map((v) => (
+                <li>
+                  <a href={`/behandlungen/${v.slug}`} class="winkel">
+                    <Icon name={v.icon} size={24} />
+                    <strong>{v.name}</strong>
+                    <small>{v.short}</small>
+                    <span class="zahl">{priceLabel(v)}</span>
+                  </a>
+                </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </article>
+</Basis>
+
+<style>
+  .bkopf {
+    padding-block: clamp(1.75rem, 4vw, 3rem);
+    background: var(--kalk-hell);
+    border-bottom: 1px solid var(--linie);
+  }
+  .bkopf__gitter {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  .krumen { display: flex; gap: 0.5rem; font-size: 0.83rem; color: var(--tinte-zart); margin-bottom: 1.1rem; }
+  .krumen a { color: var(--tuerkis-tief); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .bkopf__zeichen { display: block; color: var(--champagner-tief); margin-bottom: 0.6rem; }
+  .bkopf h1 { font-size: clamp(1.95rem, 4.6vw, 3rem); }
+  .bkopf__serie {
+    font-family: "Marcellus", serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--champagner-tief);
+    margin-top: 0.3rem;
+  }
+  .bkopf .blei { margin-top: 0.9rem; max-width: 48ch; }
+
+  .bkopf__eckdaten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.25rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linie);
+  }
+  .bkopf__eckdaten dt { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--champagner-tief); margin-bottom: 0.3rem; }
+  .bkopf__eckdaten dd { margin: 0; font-size: 1.02rem; }
+
+  .bkopf__tasten { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.6rem; }
+
+  .bkopf__bild { margin: 0; padding: 9px; background: var(--papier); }
+  .bkopf__bild img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+  /* --- Text --- */
+  .btext__gitter { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(1.75rem, 4vw, 3.5rem); align-items: start; }
+  .btext__lauf { display: grid; gap: 1.1rem; max-width: 62ch; }
+  .btext__lauf p { font-size: 1.04rem; line-height: 1.72; color: var(--tinte-weich); }
+  .btext__lauf p:first-child { font-size: 1.14rem; color: var(--tinte); }
+
+  .btext__rand { display: grid; gap: 1rem; position: sticky; top: calc(var(--kopf-hoehe) + 1.25rem); }
+
+  .randblock { padding: 1.15rem 1.25rem; background: var(--papier); border: 1px solid var(--linie); }
+  .randblock h2 { font-family: "Marcellus", serif; font-size: 1.06rem; font-weight: 400; margin-bottom: 0.8rem; }
+  .randblock ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .randblock li { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.92rem; color: var(--tinte-weich); }
+  .randblock li :global(svg) { color: var(--tuerkis); flex: none; margin-top: 0.2rem; }
+  .randblock__satz { font-size: 0.92rem; color: var(--tinte-weich); }
+  .randblock__fussnote { margin-top: 0.85rem; padding-top: 0.7rem; border-top: 1px solid var(--linie); font-size: 0.79rem; color: var(--tinte-zart); line-height: 1.5; }
+
+  .preisliste li {
+    display: flex; justify-content: space-between; gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--linie);
+    font-size: 0.93rem;
+  }
+  .preisliste li em { font-style: normal; color: var(--tinte-zart); font-size: 0.85rem; }
+  .preisliste li span:last-child { white-space: nowrap; color: var(--tinte); }
+
+  /* --- Verwandt --- */
+  .verwandt__titel { font-size: clamp(1.15rem, 2.2vw, 1.4rem); margin-bottom: 1.1rem; }
+  .verwandt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .verwandt a {
+    display: grid; gap: 0.25rem;
+    height: 100%;
+    padding: 1.1rem;
+    background: var(--papier);
+    border: 1px solid var(--linie);
+    text-decoration: none; color: inherit;
+    transition: border-color var(--dauer-schnell) var(--weich), transform var(--dauer) var(--aus);
+  }
+  .verwandt a:hover { border-color: var(--champagner); transform: translateY(-2px); }
+  .verwandt a :global(svg) { color: var(--champagner-tief); margin-bottom: 0.25rem; }
+  .verwandt strong { font-weight: 500; }
+  .verwandt small { font-size: 0.85rem; color: var(--tinte-zart); }
+  .verwandt span { margin-top: 0.35rem; font-size: 0.88rem; color: var(--tinte-weich); }
+
+  @media (max-width: 900px) {
+    .bkopf__gitter, .btext__gitter { grid-template-columns: 1fr; }
+    .btext__rand { position: static; }
+    .verwandt { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .bkopf__tasten .knopf { flex: 1 1 100%; }
+    .bkopf__eckdaten { gap: 1rem 1.75rem; }
+  }
+</style>

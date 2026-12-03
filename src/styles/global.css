@@ -1,0 +1,566 @@
+/* =========================================================================
+   Kosmetik am Marktplatz — Gestaltungssystem
+   -------------------------------------------------------------------------
+   Die Farben stammen aus den Aufnahmen des Studios: Kalkputz, der champagner-
+   farbene Schriftzug an der Empfangswand, Terrakottaboden, die rosafarbene
+   Kabinenwand und das Türkis der Tücher und Maria-Galland-Ampullen.
+   Die Geometrie folgt dem Fachwerk am Weinheimer Marktplatz: feine Linien,
+   Eckwinkel statt runder Ecken.
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* --- Flächen: Kalkputz und Papier ------------------------------------ */
+  --kalk: #f7f2ea;
+  --kalk-hell: #fdfaf5;
+  --kalk-tief: #efe7db;
+  --papier: #ffffff;
+  --aprikose: #f6e6d0;
+  --rosenholz: #efdcd7;
+
+  /* --- Schrift ---------------------------------------------------------- */
+  --tinte: #2b241e;
+  --tinte-weich: #6d6156;
+  --tinte-zart: #6e6358;
+  --auf-dunkel: #f7f2ea;
+
+  /* --- Marke: der Schriftzug an der Wand --------------------------------
+     Der Textton ist bewusst dunkler als das Gold der Wandschrift, damit er
+     auf allen hellen Flächen mindestens 4,5:1 erreicht. --champagner bleibt
+     für Linien, Rahmen und Flächen. ------------------------------------- */
+  --champagner: #b08d63;
+  --champagner-tief: #7a5c3a;
+  --champagner-hell: #d8c3a4;
+  --champagner-schleier: #f0e4d3;
+
+  /* --- Akzent: Tuch und Ampullenkappen --------------------------------- */
+  --tuerkis: #2e7f7c;
+  --tuerkis-tief: #235f5d;
+  --tuerkis-hell: #d9eae9;
+
+  /* --- Weitere Studiofarben -------------------------------------------- */
+  --terrakotta: #b0654a;
+  --holz: #4a382c;
+
+  /* --- Zustände --------------------------------------------------------- */
+  --fehler: #a03024;
+  --fehler-flaeche: #fbeae7;
+  --erfolg: #2f6b4f;
+  --erfolg-flaeche: #e6f1ea;
+
+  /* --- Linien ----------------------------------------------------------- */
+  --linie: #e3d8c8;
+  --linie-stark: #cbb99f;
+  --linie-zart: #efe7db;
+
+  /* --- Maße ------------------------------------------------------------- */
+  --schale: 1200px;
+  --schale-schmal: 780px;
+  --kopf-hoehe: 68px;
+  --rand: clamp(1.15rem, 4vw, 2.75rem);
+
+  /* Kanten bleiben fast scharf: das Studio ist Stein, Holz und Putz. */
+  --kante: 2px;
+  --kante-gross: 3px;
+
+  --schatten-s: 0 1px 2px rgb(74 56 44 / 0.05), 0 6px 16px -8px rgb(74 56 44 / 0.14);
+  --schatten-m: 0 2px 4px rgb(74 56 44 / 0.05), 0 18px 40px -20px rgb(74 56 44 / 0.3);
+  --schatten-l: 0 4px 8px rgb(74 56 44 / 0.06), 0 40px 70px -34px rgb(74 56 44 / 0.42);
+
+  --dauer-schnell: 140ms;
+  --dauer: 260ms;
+  --dauer-lang: 620ms;
+  --weich: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --aus: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: "Jost Variable", "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.62;
+}
+
+/* --- Grundlagen -------------------------------------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+* { margin: 0; }
+
+/* Pflicht laut Projektvorgabe: versteckte Elemente bleiben versteckt. */
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Ankerziele dürfen nie unter der festen Kopfzeile verschwinden. */
+  scroll-padding-top: calc(var(--kopf-hoehe) + 1.25rem);
+}
+
+body {
+  min-height: 100svh;
+  background: var(--kalk);
+  color: var(--tinte);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img, picture, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+
+input, button, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; }
+
+::selection { background: var(--champagner-hell); color: var(--tinte); }
+
+/* --- Typografie -------------------------------------------------------- */
+.anzeige,
+h1, h2, h3 {
+  font-family: "Marcellus", "Hoefler Text", "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(2.3rem, 6.2vw, 4.05rem); }
+h2 { font-size: clamp(1.75rem, 4vw, 2.7rem); }
+h3 { font-size: clamp(1.2rem, 2.2vw, 1.5rem); }
+
+h4, h5 {
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+p { text-wrap: pretty; }
+
+.blei {
+  font-size: clamp(1.06rem, 1.7vw, 1.2rem);
+  color: var(--tinte-weich);
+  line-height: 1.68;
+}
+
+/* Kapitälchen-Label: greift die gravierte Wandschrift auf. */
+.marke {
+  font-size: 0.735rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--champagner-tief);
+}
+
+.zahl {
+  font-family: "Marcellus", serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+a { color: inherit; }
+
+.verweis {
+  color: var(--tuerkis-tief);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--tuerkis) 45%, transparent);
+  transition: text-decoration-color var(--dauer-schnell) var(--weich);
+}
+.verweis:hover { text-decoration-color: var(--tuerkis); }
+
+/* --- Sichtbarer Fokus überall ------------------------------------------ */
+:focus-visible {
+  outline: 2px solid var(--tuerkis);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+.nur-lesen {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sprung {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translate(-50%, -140%);
+  z-index: 200;
+  padding: 0.7rem 1.3rem;
+  background: var(--tinte);
+  color: var(--auf-dunkel);
+  transition: transform var(--dauer) var(--aus);
+}
+.sprung:focus { transform: translate(-50%, 0.5rem); }
+
+/* --- Layout ------------------------------------------------------------ */
+.schale {
+  width: 100%;
+  max-width: var(--schale);
+  margin-inline: auto;
+  padding-inline: var(--rand);
+}
+.schale--schmal { max-width: var(--schale-schmal); }
+
+.abschnitt { padding-block: clamp(3.25rem, 7vw, 6rem); }
+.abschnitt--eng { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.abschnitt--putz { background: var(--kalk-hell); }
+.abschnitt--tief { background: var(--kalk-tief); }
+
+/* =========================================================================
+   Fachwerk — das Ordnungsmotiv
+   Feine Linien und Eckwinkel, wie die Balken der Häuser am Marktplatz.
+   ========================================================================= */
+
+/* Eckwinkel: ersetzt runde Ecken als wiederkehrendes Detail. */
+.winkel { position: relative; }
+.winkel::before,
+.winkel::after {
+  content: "";
+  position: absolute;
+  width: 13px; height: 13px;
+  border: 1px solid var(--champagner);
+  opacity: 0.65;
+  pointer-events: none;
+}
+.winkel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.winkel::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+
+/* Balkenlinie als Trenner zwischen Abschnitten. */
+.balken {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--linie-stark) 18%, var(--linie-stark) 82%, transparent);
+  border: 0;
+}
+
+/* Streben: das diagonale Gitter des Fachwerks als Flächenmuster. */
+.strebe {
+  --strebe-farbe: color-mix(in srgb, var(--champagner) 20%, transparent);
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 22px, var(--strebe-farbe) 22px 23px),
+    repeating-linear-gradient(-45deg, transparent 0 22px, var(--strebe-farbe) 22px 23px);
+}
+
+/* --- Abschnittskopf ---------------------------------------------------- */
+.kopfzeile { max-width: 62ch; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+.kopfzeile .marke { display: block; margin-bottom: 0.9rem; }
+.kopfzeile h2 + p { margin-top: 0.85rem; }
+
+/* --- Schaltflächen ----------------------------------------------------- */
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.72rem 1.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--kante);
+  font-size: 0.945rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dauer-schnell) var(--weich),
+    border-color var(--dauer-schnell) var(--weich),
+    color var(--dauer-schnell) var(--weich),
+    transform var(--dauer-schnell) var(--weich),
+    box-shadow var(--dauer-schnell) var(--weich);
+}
+.knopf:active { transform: translateY(1px); }
+.knopf[disabled], .knopf[aria-disabled="true"] { cursor: not-allowed; opacity: 0.5; }
+.knopf[disabled]:active, .knopf[aria-disabled="true"]:active { transform: none; }
+
+.knopf--haupt {
+  background: var(--tinte);
+  color: var(--auf-dunkel);
+  box-shadow: var(--schatten-s);
+}
+.knopf--haupt:hover { background: var(--holz); box-shadow: var(--schatten-m); }
+
+.knopf--akzent {
+  background: var(--tuerkis);
+  color: #fff;
+  box-shadow: var(--schatten-s);
+}
+.knopf--akzent:hover { background: var(--tuerkis-tief); box-shadow: var(--schatten-m); }
+
+.knopf--linie {
+  border-color: var(--linie-stark);
+  color: var(--tinte);
+  background: transparent;
+}
+.knopf--linie:hover { border-color: var(--champagner-tief); background: var(--champagner-schleier); }
+
+.knopf--still {
+  color: var(--tinte-weich);
+  padding-inline: 0.7rem;
+}
+.knopf--still:hover { color: var(--tinte); background: var(--kalk-tief); }
+
+.knopf--breit { width: 100%; }
+
+/* --- Tafeln (Karten) --------------------------------------------------- */
+.tafel {
+  position: relative;
+  background: var(--papier);
+  border: 1px solid var(--linie);
+  border-radius: var(--kante);
+}
+
+/* --- Formulare --------------------------------------------------------- */
+.feld { display: grid; gap: 0.4rem; }
+
+.feld > label,
+.feld-label {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--tinte-weich);
+  letter-spacing: 0.01em;
+}
+
+.feld input[type="text"],
+.feld input[type="email"],
+.feld input[type="tel"],
+.feld input[type="date"],
+.feld input[type="time"],
+.feld input[type="number"],
+.feld select,
+.feld textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.62rem 0.8rem;
+  background: var(--papier);
+  border: 1px solid var(--linie-stark);
+  border-radius: var(--kante);
+  color: var(--tinte);
+  transition: border-color var(--dauer-schnell) var(--weich), box-shadow var(--dauer-schnell) var(--weich);
+}
+.feld textarea { min-height: 104px; resize: vertical; line-height: 1.55; }
+
+.feld input:hover, .feld select:hover, .feld textarea:hover { border-color: var(--champagner-tief); }
+
+.feld input:focus-visible,
+.feld select:focus-visible,
+.feld textarea:focus-visible {
+  outline: none;
+  border-color: var(--tuerkis);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tuerkis) 20%, transparent);
+}
+
+.feld input[aria-invalid="true"],
+.feld textarea[aria-invalid="true"],
+.feld select[aria-invalid="true"] {
+  border-color: var(--fehler);
+  background: var(--fehler-flaeche);
+}
+
+/* Fehler werden nie allein über Farbe transportiert: Zeichen + Text. */
+.feld-fehler {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--fehler);
+}
+.feld-fehler::before { content: "▲"; font-size: 0.7em; line-height: 1.7; }
+
+.pflicht { color: var(--fehler); }
+
+/* --- Bewegungsreduktion ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Druck ------------------------------------------------------------- */
+@media print {
+  .kopf, .schnellhilfe, .fuss-navigation { display: none !important; }
+  body { background: #fff; }
+}
+
+/* Die Kopfzeile ist mobil zweizeilig – Ankerziele müssen das berücksichtigen. */
+@media (max-width: 860px) {
+  :root { --kopf-hoehe: 96px; }
+}
+
+
+/* =========================================================================
+   Formularbausteine
+   Gemeinsam genutzt von Termin-Assistent und Gutschein-Kauf, damit beide
+   Abläufe sich exakt gleich anfühlen.
+   ========================================================================= */
+
+  /* --- Fortschritt --- */
+  .fortschritt {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    counter-reset: none;
+  }
+  .fortschritt li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0.55rem 0.7rem;
+    background: var(--papier);
+    border: 1px solid var(--linie);
+    border-radius: var(--kante);
+    font-size: 0.86rem;
+    color: var(--tinte-zart);
+    transition: all var(--dauer) var(--weich);
+  }
+  .fortschritt__zahl {
+    display: grid; place-items: center;
+    width: 22px; height: 22px; flex: none;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .fortschritt__wort { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fortschritt li[aria-current="step"] {
+    background: var(--tinte);
+    border-color: var(--tinte);
+    color: var(--auf-dunkel);
+  }
+  .fortschritt li[data-erledigt] {
+    color: var(--tuerkis-tief);
+    border-color: var(--tuerkis);
+    background: var(--tuerkis-hell);
+  }
+
+  .schritt { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .schritt__titel { font-family: "Marcellus", serif; font-size: clamp(1.2rem, 2.4vw, 1.5rem); font-weight: 400; }
+  .schritt__satz { margin-top: 0.5rem; font-size: 0.92rem; color: var(--tinte-weich); max-width: 60ch; }
+
+  /* Behandlungskarten mit eigenem Zeichen */
+  .karten {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+  }
+  .karte-wahl input { position: absolute; opacity: 0; pointer-events: none; }
+  .karte-wahl__flaeche {
+    display: grid;
+    gap: 0.28rem;
+    height: 100%;
+    padding: 0.95rem 0.9rem 0.85rem;
+    background: var(--kalk-hell);
+    border: 1px solid var(--linie);
+    border-radius: var(--kante);
+    cursor: pointer;
+    transition: all var(--dauer-schnell) var(--weich);
+  }
+  .karte-wahl__flaeche:hover { border-color: var(--champagner); background: var(--papier); }
+  .karte-wahl input:focus-visible + .karte-wahl__flaeche { outline: 2px solid var(--tuerkis); outline-offset: 2px; }
+  .karte-wahl input:checked + .karte-wahl__flaeche {
+    background: var(--tuerkis-hell);
+    border-color: var(--tuerkis);
+    box-shadow: inset 0 0 0 1px var(--tuerkis);
+  }
+  .karte-wahl__zeichen { color: var(--champagner-tief); margin-bottom: 0.2rem; }
+  .karte-wahl input:checked + .karte-wahl__flaeche .karte-wahl__zeichen { color: var(--tuerkis-tief); }
+  .karte-wahl__flaeche strong { font-weight: 500; font-size: 0.97rem; line-height: 1.3; }
+  .karte-wahl__flaeche small { font-size: 0.82rem; color: var(--tinte-zart); line-height: 1.4; }
+  .karte-wahl__preis { margin-top: 0.25rem; font-size: 0.86rem; color: var(--tinte-weich); }
+
+  .unterblock { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+  .unterblock__titel { font-size: 0.98rem; font-weight: 500; margin-bottom: 0.7rem; }
+  .unterblock__frei, .feld-frei {
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: var(--tinte-zart);
+    letter-spacing: 0.06em;
+  }
+
+  .regelhinweis {
+    display: flex; align-items: flex-start; gap: 0.5rem;
+    margin-bottom: 0.85rem; padding: 0.55rem 0.75rem;
+    background: var(--champagner-schleier);
+    border-left: 2px solid var(--champagner);
+    font-size: 0.85rem; color: var(--tinte-weich);
+  }
+  .regelhinweis :global(svg) { color: var(--champagner-tief); flex: none; margin-top: 0.15rem; }
+  .regelhinweis[data-frei="ja"] { background: var(--erfolg-flaeche); border-left-color: var(--erfolg); color: var(--erfolg); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .chip input, .chips label input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip > span, .chips label > span {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    min-height: 44px; padding: 0.45rem 0.85rem;
+    background: var(--kalk-hell);
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante);
+    font-size: 0.89rem;
+    cursor: pointer;
+    transition: all var(--dauer-schnell) var(--weich);
+  }
+  .chip > span em { font-style: normal; color: var(--tinte-zart); font-size: 0.84rem; }
+  .chips label > span:hover, .chip > span:hover { border-color: var(--champagner); }
+  .chip input:disabled + span { opacity: 0.45; cursor: not-allowed; }
+  .chip input:focus-visible + span, .chips label input:focus-visible + span { outline: 2px solid var(--tuerkis); outline-offset: 2px; }
+  .chip input:checked + span, .chips label input:checked + span {
+    background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-tief);
+  }
+  .chip input:checked + span em { color: var(--tuerkis-tief); }
+
+  .paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.9rem; margin-top: 1.1rem; }
+
+  .alternativ { margin-top: 1.35rem; padding-top: 1.1rem; border-top: 1px solid var(--linie); }
+  .alternativ summary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 44px;
+    list-style: none; cursor: pointer;
+    font-size: 0.94rem; color: var(--tuerkis-tief);
+  }
+  .alternativ summary::-webkit-details-marker { display: none; }
+  .alternativ__zeichen {
+    display: grid; place-items: center;
+    width: 24px; height: 24px;
+    border: 1px solid var(--linie-stark); border-radius: 50%;
+    transition: transform var(--dauer) var(--aus);
+  }
+  .alternativ[open] .alternativ__zeichen { transform: rotate(45deg); }
+
+  /* --- Steuerung --- */
+  .steuer { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.6rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+  .steuer [data-weiter], .steuer [data-senden] { margin-left: auto; }
+  .steuer__fehler { margin-top: 0.75rem; }
+
+  /* --- Ergebnis --- */
+  .ergebnis {
+    display: grid; grid-template-columns: auto 1fr; gap: 1rem;
+    margin-top: 1.25rem; padding: 1.35rem 1.5rem;
+    border: 1px solid var(--linie-stark);
+    background: var(--papier);
+  }
+  .ergebnis h3 { font-family: "Marcellus", serif; font-size: 1.25rem; font-weight: 400; margin-bottom: 0.45rem; }
+  .ergebnis p { font-size: 0.94rem; color: var(--tinte-weich); }
+  .ergebnis--gut { background: var(--erfolg-flaeche); border-color: var(--erfolg); }
+  .ergebnis--gut > :global(svg) { color: var(--erfolg); }
+  .ergebnis--schlecht { background: var(--champagner-schleier); border-color: var(--champagner-tief); }
+  .ergebnis--schlecht > :global(svg) { color: var(--champagner-tief); }
+  .ergebnis__nummer { margin-top: 0.6rem; font-size: 0.86rem; }
+  .ergebnis__tasten { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1rem; }
+  .ergebnis [data-neu] { margin-top: 1rem; }
+

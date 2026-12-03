@@ -1,0 +1,71 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import TerminAssistent from "@/components/TerminAssistent.astro";
+import Icon from "@/components/Icon.astro";
+import { business } from "@/data/business";
+---
+<Basis
+  titel="Termin anfragen"
+  beschreibung="Termin bei Kosmetik am Marktplatz in Weinheim anfragen: Behandlung wählen, Wunschtermin angeben, Kontaktdaten hinterlassen. Oder rufen Sie an unter +49 6201 878890."
+>
+  <section class="terminkopf">
+    <div class="schale terminkopf__gitter">
+      <div>
+        <span class="marke">Terminvergabe</span>
+        <h1>Wir nehmen uns Zeit —<br />deshalb mit Termin</h1>
+        <p class="blei">
+          Damit für jede Behandlung genug Ruhe bleibt, arbeiten wir ausschließlich nach
+          Vereinbarung. Schicken Sie uns Ihren Wunsch, oder rufen Sie direkt an.
+        </p>
+      </div>
+      <div class="terminkopf__ruf winkel">
+        <p class="marke">Am schnellsten geht es telefonisch</p>
+        <a href={business.phone.href} class="terminkopf__nummer">
+          <Icon name="telefon" size={20} />{business.phone.display}
+        </a>
+        <ul class="terminkopf__zeiten">
+          {business.opening.rows.map((r) => (
+            <li><span>{r.label}</span><span>{r.value}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt">
+    <div class="schale">
+      <TerminAssistent />
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .terminkopf {
+    padding-block: clamp(2rem, 4.5vw, 3.5rem);
+    background: var(--kalk-hell);
+    border-bottom: 1px solid var(--linie);
+  }
+  .terminkopf__gitter {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+  .terminkopf .marke { display: block; margin-bottom: 0.85rem; }
+  .terminkopf h1 { font-size: clamp(2rem, 4.8vw, 3rem); }
+  .terminkopf .blei { margin-top: 0.9rem; max-width: 48ch; }
+
+  .terminkopf__ruf { padding: 1.35rem 1.5rem; background: var(--papier); border: 1px solid var(--linie-stark); }
+  .terminkopf__nummer {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    min-height: 48px; margin-top: 0.45rem;
+    font-family: "Marcellus", serif; font-size: 1.32rem;
+    text-decoration: none; color: var(--tinte);
+  }
+  .terminkopf__nummer :global(svg) { color: var(--champagner-tief); }
+  .terminkopf__nummer:hover { color: var(--tuerkis-tief); }
+  .terminkopf__zeiten { list-style: none; margin: 1rem 0 0; padding: 0.9rem 0 0; border-top: 1px solid var(--linie); display: grid; gap: 0.35rem; font-size: 0.87rem; }
+  .terminkopf__zeiten li { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--tinte-weich); }
+
+  @media (max-width: 860px) { .terminkopf__gitter { grid-template-columns: 1fr; } }
+</style>

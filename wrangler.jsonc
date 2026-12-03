@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kosmetik-am-marktplatz",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-08-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Jede Antwort läuft durch den Worker, damit die Robots- und
+    // Sicherheitskopfzeilen ausnahmslos gesetzt werden.
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true },
+  "send_metrics": false
+}

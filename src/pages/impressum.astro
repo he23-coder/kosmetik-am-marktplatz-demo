@@ -1,0 +1,98 @@
+---
+import Basis from "@/layouts/Basis.astro";
+import { business } from "@/data/business";
+---
+<Basis titel="Impressum" beschreibung="Impressum von Kosmetik am Marktplatz, Nadja Gambino, Hauptstraße 122, 69469 Weinheim.">
+  <section class="abschnitt">
+    <div class="schale schale--schmal recht">
+      <h1>Impressum</h1>
+
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <address>
+        {business.name}<br />
+        {business.owner}<br />
+        {business.address.street}<br />
+        {business.address.postalCode} {business.address.city}
+      </address>
+
+      <h2>Vertreten durch</h2>
+      <p>{business.owner}</p>
+
+      <h2>Kontakt</h2>
+      <p>
+        Telefon: <a href={business.phone.href} class="verweis">{business.phone.display}</a>
+      </p>
+
+      <h2>{business.legal.vatIdLabel}</h2>
+      <p>{business.legal.vatId}</p>
+
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <address>
+        {business.owner}<br />
+        {business.address.street}<br />
+        {business.address.postalCode} {business.address.city}
+      </address>
+
+      <h2>Haftung für Inhalte</h2>
+      <p>
+        Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den
+        allgemeinen Gesetzen verantwortlich. Wir sind jedoch nicht verpflichtet,
+        übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach
+        Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.
+        Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach
+        den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung
+        ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung
+        möglich. Bei Bekanntwerden entsprechender Rechtsverletzungen entfernen wir diese
+        Inhalte umgehend.
+      </p>
+
+      <h2>Haftung für Links</h2>
+      <p>
+        Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir
+        keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine
+        Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige
+        Anbieter oder Betreiber der Seiten verantwortlich. Bei Bekanntwerden von
+        Rechtsverletzungen entfernen wir derartige Links umgehend.
+      </p>
+
+      <h2>Urheberrecht</h2>
+      <p>
+        Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten
+        unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung,
+        Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes
+        bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.
+      </p>
+      <p>
+        {business.partnerBrand.name} ist eine Marke der jeweiligen Rechteinhaberin. Die
+        Nennung erfolgt ausschließlich, um die in unserem Studio verwendete Pflegeserie
+        zu benennen.
+      </p>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .recht h1 { margin-bottom: 1.75rem; }
+  .recht h2 {
+    font-size: 1.12rem;
+    margin-top: 2rem;
+    margin-bottom: 0.6rem;
+    padding-left: 0.85rem;
+    position: relative;
+  }
+  .recht h2::before {
+    content: "";
+    position: absolute; left: 0; top: 0.3em;
+    width: 3px; height: 1em;
+    background: var(--champagner);
+  }
+  .recht p, .recht address {
+    font-style: normal;
+    color: var(--tinte-weich);
+    line-height: 1.72;
+    max-width: 68ch;
+  }
+  .recht p + p { margin-top: 0.9rem; }
+  .recht ul { max-width: 68ch; color: var(--tinte-weich); padding-left: 1.15rem; }
+  .recht li { margin-bottom: 0.45rem; }
+</style>

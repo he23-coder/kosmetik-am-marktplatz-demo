@@ -1,0 +1,175 @@
+---
+import { business, googleProfile, addressLine } from "@/data/business";
+import Icon from "./Icon.astro";
+
+const kartenZiel = `https://www.openstreetmap.org/export/embed.html?bbox=${business.geo.lng - 0.0035}%2C${business.geo.lat - 0.0018}%2C${business.geo.lng + 0.0035}%2C${business.geo.lat + 0.0018}&layer=mapnik&marker=${business.geo.lat}%2C${business.geo.lng}`;
+---
+<section class="ort abschnitt abschnitt--tief" id="anfahrt" aria-labelledby="ort-titel">
+  <div class="schale ort__gitter">
+    <div class="ort__wort">
+      <span class="marke">Hier finden Sie uns</span>
+      <h2 id="ort-titel">Im Eckhaus<br />am Marktplatz</h2>
+      <p class="blei">
+        Wir liegen mitten in der Weinheimer Altstadt: das Eckhaus zwischen Hauptstraße
+        und Marktplatz. Wenn Sie auf dem Platz stehen, sind es wenige Schritte.
+      </p>
+
+      <dl class="ort__daten">
+        <div>
+          <dt><Icon name="ort" size={16} />Adresse</dt>
+          <dd>
+            <address>
+              {business.legalName}<br />
+              {business.address.street}<br />
+              {business.address.postalCode} {business.address.city}
+            </address>
+          </dd>
+        </div>
+        <div>
+          <dt><Icon name="uhr" size={16} />Öffnungszeiten</dt>
+          <dd>
+            <ul class="ort__zeiten">
+              {business.opening.rows.map((r) => (
+                <li><span>{r.label}</span><span>{r.value}</span></li>
+              ))}
+            </ul>
+            <p class="ort__notiz">{business.opening.note}</p>
+          </dd>
+        </div>
+        <div>
+          <dt><Icon name="telefon" size={16} />Telefon</dt>
+          <dd><a href={business.phone.href} class="verweis">{business.phone.display}</a></dd>
+        </div>
+      </dl>
+
+      <div class="ort__tasten">
+        <a
+          class="knopf knopf--haupt"
+          href={googleProfile.directionsUrl}
+          target="_blank" rel="noopener noreferrer"
+        >
+          <Icon name="route" size={17} />
+          Route planen
+        </a>
+        <a class="knopf knopf--linie" href={business.phone.href}>
+          <Icon name="telefon" size={17} />
+          Anrufen
+        </a>
+      </div>
+    </div>
+
+    <!-- Zwei-Klick-Lösung: die Karte lädt erst auf ausdrücklichen Wunsch. -->
+    <div class="karte" data-karte>
+      <div class="karte__vorschau strebe" data-karte-vorschau>
+        <div class="karte__stift">
+          <Icon name="ort" size={30} />
+          <p><strong>Karte von OpenStreetMap</strong></p>
+          <p class="karte__satz">
+            Beim Laden der Karte werden Daten an OpenStreetMap übertragen.
+            Wir laden sie deshalb erst, wenn Sie es möchten.
+          </p>
+          <button type="button" class="knopf knopf--linie" data-karte-laden>Karte laden</button>
+          <p class="karte__adresse">{addressLine}</p>
+        </div>
+      </div>
+      <div class="karte__rahmen" data-karte-rahmen hidden></div>
+      <p class="karte__quelle">
+        Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="verweis">OpenStreetMap</a>-Mitwirkende
+      </p>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" data-kartenziel set:html={JSON.stringify({ src: kartenZiel })} is:inline />
+
+<style>
+  .ort__gitter {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .ort__wort .marke { display: block; margin-bottom: 0.8rem; }
+  .ort__wort .blei { margin-top: 0.9rem; max-width: 44ch; }
+
+  .ort__daten { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
+  .ort__daten dt {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--champagner-tief);
+    margin-bottom: 0.45rem;
+  }
+  .ort__daten dd { margin: 0; }
+  .ort__daten address { font-style: normal; line-height: 1.6; color: var(--tinte-weich); }
+
+  .ort__zeiten { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; max-width: 30rem; }
+  .ort__zeiten li {
+    display: flex; justify-content: space-between; gap: 1rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--linie);
+    font-size: 0.94rem;
+    color: var(--tinte-weich);
+  }
+  .ort__zeiten li span:first-child { color: var(--tinte); }
+  .ort__notiz { margin-top: 0.6rem; font-size: 0.86rem; color: var(--tinte-zart); }
+
+  .ort__tasten { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.75rem; }
+
+  /* --- Karte --- */
+  .karte { display: grid; gap: 0.5rem; min-width: 0; }
+  .karte__vorschau {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    background-color: var(--kalk-hell);
+    border: 1px solid var(--linie-stark);
+    padding: clamp(0.7rem, 3vw, 1.5rem);
+    min-width: 0;
+  }
+  .karte__stift {
+    display: grid;
+    justify-items: center;
+    gap: 0.55rem;
+    max-width: min(30ch, 100%);
+    text-align: center;
+    padding: clamp(0.9rem, 3vw, 1.35rem);
+    background: color-mix(in srgb, var(--papier) 92%, transparent);
+    border: 1px solid var(--linie);
+  }
+  .karte__stift :global(svg) { color: var(--champagner-tief); }
+  .karte__satz { font-size: 0.85rem; color: var(--tinte-weich); }
+  .karte__adresse { font-size: 0.82rem; color: var(--tinte-zart); }
+  .karte__stift .knopf { margin-top: 0.2rem; }
+
+  .karte__rahmen { aspect-ratio: 4 / 3; border: 1px solid var(--linie-stark); background: var(--kalk-hell); }
+  .karte__rahmen :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .karte__quelle { font-size: 0.78rem; color: var(--tinte-zart); }
+
+  @media (max-width: 860px) {
+    .ort__gitter { grid-template-columns: minmax(0, 1fr); }
+    .ort__tasten .knopf { flex: 1 1 auto; }
+  }
+</style>
+
+<script>
+  const halter = document.querySelector<HTMLElement>("[data-karte]");
+  const knopf = halter?.querySelector<HTMLButtonElement>("[data-karte-laden]");
+  const vorschau = halter?.querySelector<HTMLElement>("[data-karte-vorschau]");
+  const rahmen = halter?.querySelector<HTMLElement>("[data-karte-rahmen]");
+  const ziel = document.querySelector<HTMLScriptElement>("[data-kartenziel]");
+
+  if (halter && knopf && vorschau && rahmen && ziel) {
+    knopf.addEventListener("click", () => {
+      const { src } = JSON.parse(ziel.textContent || "{}");
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = "Karte mit dem Standort des Studios in der Hauptstraße 122, Weinheim";
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "no-referrer";
+      rahmen.replaceChildren(iframe);
+      rahmen.hidden = false;
+      vorschau.hidden = true;
+    });
+  }
+</script>

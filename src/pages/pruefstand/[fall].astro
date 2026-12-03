@@ -1,0 +1,52 @@
+---
+/**
+ * Prüfstand — nur für automatisierte Tests.
+ *
+ * Diese Seite entsteht ausschließlich, wenn der Build mit PRUEFSTAND=1 läuft.
+ * Im Produktions-Build existiert sie nicht und ist deshalb auch nicht erreichbar.
+ * Die hier verwendeten Texte sind offensichtliche Platzhalter und werden
+ * niemals als echte Rezensionen ausgeliefert.
+ */
+import Basis from "@/layouts/Basis.astro";
+import Rezensionskarussell from "@/components/Rezensionskarussell.astro";
+import type { GoogleReview } from "@/data/reviews";
+
+export function getStaticPaths() {
+  if (!import.meta.env.PRUEFSTAND) return [];
+  return [{ params: { fall: "karussell" } }];
+}
+
+const proben: GoogleReview[] = [
+  {
+    id: "probe-1",
+    author: "Testeintrag A",
+    rating: 5,
+    text: "Kurzer Prüftext.",
+    date: "vor 1 Monat",
+    permalink: "https://search.google.com/local/reviews?placeid=ChIJDdAbwT7bl0cRjmigG0GuyfE",
+  },
+  {
+    id: "probe-2",
+    author: "Testeintrag B",
+    rating: 4,
+    text: "Deutlich längerer Prüftext, der über mehrere Zeilen läuft und damit belegt, dass die Höhe des Karussells der jeweils aktiven Karte folgt und nicht dauerhaft der längsten Karte entspricht. Er enthält bewusst viele Wörter, damit ein spürbarer Höhenunterschied entsteht und die Messung im Test eindeutig ausfällt.",
+    date: "vor 3 Monaten",
+    permalink: null,
+  },
+  {
+    id: "probe-3",
+    author: "Testeintrag C",
+    rating: 5,
+    text: "Mittellanger Prüftext für den dritten Platz im Karussell.",
+    date: "vor 6 Monaten",
+    permalink: null,
+  },
+];
+---
+<Basis titel="Prüfstand" beschreibung="Interne Prüfseite.">
+  <section class="abschnitt">
+    <div class="schale">
+      <Rezensionskarussell rezensionen={proben} intervall={1000} />
+    </div>
+  </section>
+</Basis>

@@ -1,0 +1,140 @@
+---
+import { googleReviews, reviewAutoplayMs } from "@/data/reviews";
+import { googleProfile } from "@/data/business";
+import Rezensionskarussell from "./Rezensionskarussell.astro";
+import Icon from "./Icon.astro";
+
+const anteil = googleProfile.rating / 5;
+const radius = 52;
+const umfang = 2 * Math.PI * radius;
+const bogen = umfang * anteil * 0.75; // Dreiviertelkreis als Skala
+const skala = umfang * 0.75;
+
+const stand = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "long", year: "numeric" })
+  .format(new Date(googleProfile.checkedOn));
+---
+<section class="bewertung abschnitt abschnitt--putz" id="bewertungen" aria-labelledby="bewertung-titel">
+  <div class="schale">
+    <div class="bewertung__oben">
+      <!-- Gütezeichen: die geprüfte Gesamtbewertung -->
+      <figure class="zeichen">
+        <svg viewBox="0 0 130 130" role="img" aria-label={`${googleProfile.rating} von 5 Sternen bei Google`}>
+          <circle
+            cx="65" cy="65" r={radius}
+            fill="none" stroke="var(--linie-stark)" stroke-width="2"
+            stroke-dasharray={`${skala} ${umfang}`}
+            transform="rotate(135 65 65)"
+            stroke-linecap="round"
+          />
+          <circle
+            class="zeichen__bogen"
+            cx="65" cy="65" r={radius}
+            fill="none" stroke="var(--champagner)" stroke-width="4"
+            stroke-dasharray={`${bogen} ${umfang}`}
+            transform="rotate(135 65 65)"
+            stroke-linecap="round"
+          />
+        </svg>
+        <figcaption>
+          <span class="zeichen__wert zahl">{googleProfile.rating.toLocaleString("de-DE")}</span>
+          <span class="zeichen__von">von 5</span>
+        </figcaption>
+      </figure>
+
+      <div class="bewertung__wort">
+        <span class="marke">Google</span>
+        <h2 id="bewertung-titel">Bewertungen auf Google</h2>
+        <p class="blei">
+          Unsere Kundinnen und Kunden bewerten uns auf Google mit
+          {" "}{googleProfile.rating.toLocaleString("de-DE")} von 5 Sternen.
+          Lesen Sie die Rezensionen im Original — und wenn Sie bei uns waren, freuen
+          wir uns sehr, wenn Sie von Ihrem Besuch erzählen.
+        </p>
+
+        <p class="bewertung__stand">
+          <Icon name="hinweis" size={14} />
+          <span>Gesamtbewertung bei Google, Stand {stand}.</span>
+        </p>
+
+        <div class="bewertung__tasten">
+          <a
+            class="knopf knopf--linie"
+            href={googleProfile.reviewsUrl}
+            target="_blank" rel="noopener noreferrer"
+          >
+            Bewertungen auf Google lesen
+            <Icon name="extern" size={14} />
+          </a>
+          <a
+            class="knopf knopf--akzent"
+            href={googleProfile.writeReviewUrl}
+            target="_blank" rel="noopener noreferrer"
+            data-bewertung-schreiben
+          >
+            <Icon name="stern" size={17} />
+            Bewertung schreiben
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {googleReviews.length > 0 && (
+      <div class="bewertung__karussell">
+        <Rezensionskarussell rezensionen={googleReviews} intervall={reviewAutoplayMs} />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .bewertung__oben {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(1.75rem, 5vw, 4rem);
+  }
+
+  .zeichen { position: relative; margin: 0; width: clamp(148px, 20vw, 186px); flex: none; }
+  .zeichen svg { width: 100%; height: auto; overflow: visible; }
+  .zeichen__bogen {
+    /* Der Bogen zeichnet sich beim ersten Sichtbarwerden einmal auf. */
+    animation: bogen-zeichnen 1.5s var(--aus) both;
+  }
+  @keyframes bogen-zeichnen {
+    from { stroke-dashoffset: 260; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .zeichen figcaption {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 0.1rem;
+  }
+  .zeichen__wert { font-size: clamp(2.5rem, 5.5vw, 3.3rem); line-height: 1; color: var(--tinte); }
+  .zeichen__von { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tinte-zart); }
+
+  .bewertung__wort .marke { display: block; margin-bottom: 0.75rem; }
+  .bewertung__wort .blei { max-width: 54ch; margin-top: 0.8rem; }
+
+  .bewertung__stand {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--tinte-zart);
+  }
+  .bewertung__stand :global(svg) { color: var(--champagner-tief); flex: none; margin-top: 0.15rem; }
+
+  .bewertung__tasten { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.5rem; }
+
+  .bewertung__karussell { margin-top: clamp(2rem, 4vw, 3rem); }
+
+  @media (max-width: 760px) {
+    .bewertung__oben { grid-template-columns: 1fr; justify-items: start; gap: 1.5rem; }
+    .bewertung__tasten .knopf { flex: 1 1 100%; }
+  }
+</style>

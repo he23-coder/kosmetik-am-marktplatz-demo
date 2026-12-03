@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kosmetik am Marktplatz">
+  <!-- Fachwerkfigur: Rahmen mit Eckwinkeln und Strebe, wie an den Häusern am Marktplatz -->
+  <rect width="64" height="64" fill="#2b241e"/>
+  <g fill="none" stroke="#d8c3a4" stroke-width="2.4" stroke-linecap="square">
+    <path d="M14 14h10M14 14v10"/>
+    <path d="M50 50H40M50 50V40"/>
+    <path d="M14 50V38M50 14v12"/>
+    <path d="M22 42 42 22"/>
+  </g>
+</svg>

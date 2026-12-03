@@ -1,0 +1,373 @@
+---
+import { bookableTreatments, addOns, categories, addOnRule, formatPrice, priceLabel } from "@/data/services";
+import { business } from "@/data/business";
+import { naechsterTermintag } from "@/lib/oeffnung";
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** Vorausgewählte Behandlung, z. B. auf einer Behandlungsseite. */
+  vorauswahl?: string;
+  titel?: string;
+  einleitung?: string;
+  /** Ohne eigenen Abschnittsrahmen einbetten. */
+  eingebettet?: boolean;
+}
+const {
+  vorauswahl,
+  titel = "Termin anfragen",
+  einleitung = "In drei Schritten. Sie schicken uns Ihren Wunsch — wir melden uns zur Bestätigung.",
+  eingebettet = false,
+} = Astro.props;
+
+const kategorieName = new Map(categories.map((k) => [k.id, k.name]));
+
+const daten = {
+  behandlungen: bookableTreatments.map((t) => ({
+    slug: t.slug,
+    name: t.name,
+    kategorie: t.category,
+    kategorieName: kategorieName.get(t.category) ?? "",
+    aufAnfrage: t.priceOnRequest,
+    varianten: t.variants.map((v) => ({ label: v.label, price: v.price, minutes: v.minutes })),
+  })),
+  zusatz: addOns.map((z) => ({ id: z.id, name: z.name, price: z.price })),
+  telefon: business.phone.display,
+};
+
+const minDatum = naechsterTermintag();
+const Rahmen = eingebettet ? "div" : "section";
+---
+<Rahmen
+  class:list={["assistent", { "assistent--eingebettet": eingebettet, abschnitt: !eingebettet }]}
+  id="assistent"
+  aria-labelledby="assistent-titel"
+  data-assistent
+  data-vorauswahl={vorauswahl}
+>
+  <div class:list={[!eingebettet && "schale"]}>
+    <div class="kopfzeile assistent__kopf">
+      <span class="marke">Terminanfrage</span>
+      <h2 id="assistent-titel">{titel}</h2>
+      <p class="blei">{einleitung}</p>
+    </div>
+
+    <!-- Fortschritt -->
+    <ol class="fortschritt" data-fortschritt aria-label="Fortschritt">
+      {["Behandlung", "Wunschtermin", "Kontakt & Prüfen"].map((s, i) => (
+        <li data-schritt-punkt={i + 1} aria-current={i === 0 ? "step" : undefined}>
+          <span class="fortschritt__zahl">{i + 1}</span>
+          <span class="fortschritt__wort">{s}</span>
+        </li>
+      ))}
+    </ol>
+
+    <!-- Mitlaufender Kontext: was gewählt wurde, bleibt sichtbar -->
+    <div class="ticket" data-ticket hidden>
+      <span class="ticket__zeichen" data-ticket-zeichen><Icon name="gesicht" size={24} /></span>
+      <div class="ticket__wort">
+        <p class="ticket__oben" data-ticket-kategorie></p>
+        <p class="ticket__name" data-ticket-name></p>
+        <p class="ticket__zeile">
+          <span data-ticket-dauer></span>
+          <span class="ticket__preis zahl" data-ticket-preis></span>
+        </p>
+      </div>
+      <button type="button" class="knopf knopf--still ticket__aendern" data-aendern>Ändern</button>
+    </div>
+
+    <form class="assistent__form" data-form novalidate>
+      <!-- ============ Schritt 1 ============ -->
+      <fieldset class="schritt" data-schritt="1">
+        <legend class="nur-lesen">Schritt 1: Behandlung wählen</legend>
+
+        <h3 class="schritt__titel">Welche Behandlung möchten Sie?</h3>
+
+        <div class="karten" role="radiogroup" aria-label="Behandlung">
+          {bookableTreatments.map((t) => (
+            <label class="karte-wahl">
+              <input type="radio" name="behandlung" value={t.slug} data-behandlung />
+              <span class="karte-wahl__flaeche">
+                <span class="karte-wahl__zeichen"><Icon name={t.icon} size={28} /></span>
+                <strong>{t.name}</strong>
+                <small>{t.short}</small>
+                <span class="karte-wahl__preis zahl">
+                  {priceLabel(t)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <p class="feld-fehler" data-fehler="behandlung" hidden></p>
+
+        <div class="unterblock" data-variantenblock hidden>
+          <h4 class="unterblock__titel">Ausführung</h4>
+          <div class="chips" data-varianten role="radiogroup" aria-label="Ausführung"></div>
+        </div>
+
+        <div class="unterblock">
+          <h4 class="unterblock__titel">Zusatzbehandlungen <span class="unterblock__frei">optional</span></h4>
+          <p class="regelhinweis" data-regel>
+            <Icon name="hinweis" size={15} />
+            <span>{addOnRule} Wählen Sie zuerst eine Behandlung.</span>
+          </p>
+          <div class="chips">
+            {addOns.map((z) => (
+              <label class="chip">
+                <input type="checkbox" name="zusatz" value={z.id} data-zusatz disabled />
+                <span><Icon name={z.icon} size={16} />{z.name}<em class="zahl">+ {formatPrice(z.price)}</em></span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ============ Schritt 2 ============ -->
+      <fieldset class="schritt" data-schritt="2" hidden>
+        <legend class="nur-lesen">Schritt 2: Wunschtermin</legend>
+
+        <h3 class="schritt__titel">Wann passt es Ihnen?</h3>
+        <p class="schritt__satz">
+          Montags ist geschlossen. Wir vergeben Termine von Dienstag bis Samstag und
+          melden uns, um Ihren Wunsch zu bestätigen.
+        </p>
+
+        <div class="paar">
+          <div class="feld">
+            <label for="wunsch-datum">Wunschdatum <span class="pflicht" aria-hidden="true">*</span></label>
+            <input type="date" id="wunsch-datum" name="wunschDatum" min={minDatum} required data-datum />
+            <p class="feld-fehler" data-fehler="wunschDatum" hidden></p>
+          </div>
+          <div class="feld">
+            <label for="wunsch-zeit">Uhrzeit <span class="pflicht" aria-hidden="true">*</span></label>
+            <input type="time" id="wunsch-zeit" name="wunschZeit" step="900" required data-zeit />
+            <p class="feld-fehler" data-fehler="wunschZeit" hidden></p>
+          </div>
+        </div>
+
+        <details class="alternativ">
+          <summary>
+            <span>Alternativtermin angeben</span>
+            <span class="alternativ__zeichen" aria-hidden="true"><Icon name="plus" size={15} /></span>
+          </summary>
+          <p class="schritt__satz">Falls Ihr erster Wunsch schon vergeben ist, sparen wir uns damit eine Rückfrage.</p>
+          <div class="paar">
+            <div class="feld">
+              <label for="alt-datum">Alternatives Datum</label>
+              <input type="date" id="alt-datum" name="altDatum" min={minDatum} data-alt-datum />
+              <p class="feld-fehler" data-fehler="altDatum" hidden></p>
+            </div>
+            <div class="feld">
+              <label for="alt-zeit">Alternative Uhrzeit</label>
+              <input type="time" id="alt-zeit" name="altZeit" step="900" data-alt-zeit />
+            </div>
+          </div>
+        </details>
+      </fieldset>
+
+      <!-- ============ Schritt 3 ============ -->
+      <fieldset class="schritt" data-schritt="3" hidden>
+        <legend class="nur-lesen">Schritt 3: Kontakt und Zusammenfassung</legend>
+
+        <div class="abschluss">
+          <div class="abschluss__eingabe">
+            <h3 class="schritt__titel">Wie erreichen wir Sie?</h3>
+
+            <div class="paar">
+              <div class="feld">
+                <label for="k-name">Name <span class="pflicht" aria-hidden="true">*</span></label>
+                <input type="text" id="k-name" name="name" autocomplete="name" required data-live />
+                <p class="feld-fehler" data-fehler="name" hidden></p>
+              </div>
+              <div class="feld">
+                <label for="k-mail">E-Mail <span class="pflicht" aria-hidden="true">*</span></label>
+                <input type="email" id="k-mail" name="email" autocomplete="email" required data-live />
+                <p class="feld-fehler" data-fehler="email" hidden></p>
+              </div>
+            </div>
+
+            <div class="paar">
+              <div class="feld">
+                <label for="k-tel">Telefon <span class="feld-frei">optional</span></label>
+                <input type="tel" id="k-tel" name="telefon" autocomplete="tel" data-live />
+                <p class="feld-fehler" data-fehler="telefon" hidden></p>
+              </div>
+              <div class="feld">
+                <label for="k-weg">Antwort am liebsten per</label>
+                <select id="k-weg" name="kontaktweg" data-live>
+                  <option value="telefon">Telefon</option>
+                  <option value="email">E-Mail</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="feld">
+              <label for="k-text">Anmerkungen <span class="feld-frei">optional</span></label>
+              <textarea id="k-text" name="nachricht" rows="3" maxlength="1200" data-live
+                placeholder="Zum Beispiel: erste Behandlung bei Ihnen, empfindliche Haut, oder ein Anlass."></textarea>
+            </div>
+
+            <label class="zustimmung">
+              <input type="checkbox" name="zustimmung" required data-zustimmung />
+              <span>
+                Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung dieser
+                Terminanfrage gespeichert und verarbeitet werden.
+                <a href="/datenschutz" class="verweis">Datenschutz</a>
+                <span class="pflicht" aria-hidden="true">*</span>
+              </span>
+            </label>
+            <p class="feld-fehler" data-fehler="zustimmung" hidden></p>
+          </div>
+
+          <!-- Lebende Zusammenfassung -->
+          <aside class="pruefung winkel" aria-label="Zusammenfassung Ihrer Anfrage">
+            <h4>Ihre Anfrage</h4>
+            <dl class="pruefung__liste" data-zusammenfassung></dl>
+            <p class="pruefung__satz">
+              Das ist eine Anfrage, noch keine feste Buchung. Wir bestätigen Ihren Termin
+              persönlich.
+            </p>
+          </aside>
+        </div>
+      </fieldset>
+
+      <!-- Steuerung -->
+      <div class="steuer">
+        <button type="button" class="knopf knopf--linie" data-zurueck hidden>
+          <Icon name="pfeil-links" size={17} />Zurück
+        </button>
+        <button type="button" class="knopf knopf--haupt" data-weiter>
+          Weiter<Icon name="pfeil-rechts" size={17} />
+        </button>
+        <button type="submit" class="knopf knopf--akzent" data-senden hidden>
+          <Icon name="kalender" size={17} />Anfrage senden
+        </button>
+      </div>
+
+      <p class="feld-fehler steuer__fehler" data-schrittfehler hidden></p>
+    </form>
+
+    <!-- Ergebnis -->
+    <div class="ergebnis ergebnis--gut winkel" data-erfolg hidden role="status">
+      <Icon name="haken" size={26} />
+      <div>
+        <h3>Ihre Anfrage ist bei uns</h3>
+        <p data-erfolg-text></p>
+        <p class="ergebnis__nummer">Ihre Vorgangsnummer: <strong data-vorgang></strong></p>
+        <button type="button" class="knopf knopf--linie" data-neu>Weitere Anfrage stellen</button>
+      </div>
+    </div>
+
+    <div class="ergebnis ergebnis--schlecht winkel" data-panne hidden role="alert">
+      <Icon name="telefon" size={26} />
+      <div>
+        <h3 data-panne-titel>Die Anfrage konnte nicht übermittelt werden</h3>
+        <p data-panne-text></p>
+        <div class="ergebnis__tasten">
+          <a class="knopf knopf--haupt" href={business.phone.href}>
+            <Icon name="telefon" size={17} />{business.phone.display}
+          </a>
+          <button type="button" class="knopf knopf--linie" data-kopieren>Angaben kopieren</button>
+          <button type="button" class="knopf knopf--still" data-erneut>Erneut versuchen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</Rahmen>
+
+<script type="application/json" data-assistent-daten set:html={JSON.stringify(daten)} is:inline />
+
+<style>
+  .assistent--eingebettet { padding-block: 0; }
+  .assistent__kopf { max-width: 56ch; }
+
+  /* --- Ticket: der mitlaufende Kontext --- */
+  .ticket {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1rem;
+    background: var(--tuerkis-hell);
+    border: 1px solid var(--tuerkis);
+    border-left: 3px solid var(--tuerkis);
+    border-radius: var(--kante);
+  }
+  .ticket__zeichen { color: var(--tuerkis-tief); display: grid; place-items: center; }
+  .ticket__wort { min-width: 0; }
+  .ticket__oben { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tuerkis-tief); }
+  .ticket__name { font-family: "Marcellus", serif; font-size: 1.1rem; line-height: 1.25; margin-top: 0.1rem; }
+  .ticket__zeile { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-top: 0.2rem; font-size: 0.88rem; color: var(--tinte-weich); }
+  .ticket__preis { color: var(--tinte); }
+  .ticket__aendern { flex: none; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* --- Formular --- */
+  .assistent__form {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--papier);
+    border: 1px solid var(--linie-stark);
+    border-radius: var(--kante);
+  }
+  /* --- Abschluss --- */
+  .abschluss { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: clamp(1.25rem, 3vw, 2.25rem); align-items: start; }
+
+  .pruefung {
+    padding: 1.15rem 1.25rem;
+    background: var(--kalk-hell);
+    border: 1px solid var(--linie-stark);
+  }
+  .pruefung h4 { font-family: "Marcellus", serif; font-size: 1.1rem; font-weight: 400; margin-bottom: 0.85rem; }
+  .pruefung__liste { display: grid; gap: 0.5rem; margin: 0; }
+  .pruefung__liste > div {
+    display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--linie);
+    font-size: 0.88rem;
+  }
+  .pruefung__liste dt { color: var(--tinte-zart); }
+  .pruefung__liste dd { margin: 0; color: var(--tinte); overflow-wrap: anywhere; }
+  .pruefung__liste dd[data-offen] { color: var(--tinte-zart); font-style: italic; }
+  .pruefung__satz { margin-top: 0.9rem; font-size: 0.83rem; color: var(--tinte-zart); }
+
+  .zustimmung {
+    display: grid; grid-template-columns: auto 1fr; gap: 0.6rem;
+    align-items: start;
+    margin-top: 1.25rem;
+    font-size: 0.88rem; color: var(--tinte-weich);
+  }
+  .zustimmung input {
+    width: 20px; height: 20px; margin-top: 0.15rem;
+    accent-color: var(--tuerkis);
+    cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .abschluss { grid-template-columns: 1fr; }
+    /* Die Zusammenfassung steht mobil vor den Feldern – erst sehen, dann tippen. */
+    .abschluss__eingabe { order: 2; }
+    .pruefung { order: 1; }
+  }
+
+  @media (max-width: 620px) {
+    .paar { grid-template-columns: 1fr; }
+    .fortschritt { gap: 0.25rem; }
+    .fortschritt li { padding: 0.5rem 0.45rem; font-size: 0.78rem; }
+    .fortschritt__wort { display: none; }
+    .fortschritt li[aria-current="step"] .fortschritt__wort { display: block; }
+    .karten { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .karte-wahl__flaeche small { display: none; }
+    .steuer .knopf { flex: 1 1 auto; }
+    .ticket { grid-template-columns: auto 1fr; row-gap: 0.5rem; }
+    .ticket__aendern { grid-column: 2; justify-self: start; padding-left: 0; }
+    .pruefung__liste > div { grid-template-columns: 1fr; gap: 0.1rem; }
+  }
+
+  @media (max-width: 380px) {
+    .karten { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { assistentStarten } from "@/lib/assistent";
+  document.querySelectorAll<HTMLElement>("[data-assistent]").forEach(assistentStarten);
+</script>

@@ -1,0 +1,46 @@
+---
+/**
+ * Wortmarke nach dem Schriftzug an der Empfangswand des Studios:
+ * „KOSMETIK“ in gravierter Versalschrift, „am Marktplatz“ kursiv darüber gesetzt.
+ */
+interface Props { klein?: boolean; class?: string }
+const { klein = false, class: cls = "" } = Astro.props;
+---
+<span class:list={["wortmarke", cls, { "wortmarke--klein": klein }]}>
+  <span class="wortmarke__haupt">Kosmetik</span>
+  <span class="wortmarke__zusatz">am Marktplatz</span>
+</span>
+
+<style>
+  .wortmarke {
+    display: inline-grid;
+    grid-template-areas: "haupt" "zusatz";
+    justify-items: start;
+    line-height: 1;
+    color: var(--tinte);
+  }
+  .wortmarke__haupt {
+    grid-area: haupt;
+    font-family: "Marcellus", serif;
+    font-size: 1.32rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .wortmarke__zusatz {
+    grid-area: zusatz;
+    margin-top: 0.24em;
+    margin-left: 0.15em;
+    font-family: "Marcellus", serif;
+    font-style: italic;
+    font-size: 0.83rem;
+    letter-spacing: 0.055em;
+    color: var(--champagner-tief);
+  }
+  .wortmarke--klein .wortmarke__haupt { font-size: 1.06rem; letter-spacing: 0.17em; }
+  .wortmarke--klein .wortmarke__zusatz { font-size: 0.7rem; }
+
+  @media (max-width: 380px) {
+    .wortmarke__haupt { font-size: 1.1rem; letter-spacing: 0.15em; }
+    .wortmarke__zusatz { font-size: 0.71rem; }
+  }
+</style>
